@@ -95,6 +95,29 @@ class ShortMusicLabelTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(short_music_label(title), expected)
 
+    def test_plagal_fourth_origin_keeps_both_timiotera_sources_apart(self):
+        # Both Papagiannis plagal-fourth Timiotera settings are attached on the
+        # same Orthros; the origin («Γα» / «Νη») must survive the short label.
+        ga = (
+            "Ὠδὴ θ΄ · Μεγαλύνει ἡ ψυχή μου · Ἡ Τιμιωτέρα · ἦχος πλ. δ΄ (ἐκ τοῦ Γα) "
+            "· Κωνσταντίνου Παπαγιάννη (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή"
+        )
+        ni = ga.replace("(ἐκ τοῦ Γα)", "(ἐκ τοῦ Νη)")
+        self.assertEqual(short_music_label(ga), "Ὠδὴ. Μεγα. πλ.δ΄ Γα ψηφ.")
+        self.assertEqual(short_music_label(ni), "Ὠδὴ. Μεγα. πλ.δ΄ Νη ψηφ.")
+        self.assertNotEqual(short_music_label(ga), short_music_label(ni))
+        for title in (ga, ni):
+            with self.subTest(title=title):
+                self.assertLessEqual(len(short_music_label(title)), 24)
+
+    def test_origin_label_on_a_non_digital_title(self):
+        # No «ψηφ.» marker here; the origin is kept and the tone is never cut.
+        title = (
+            "Ὠδὴ θ΄ · Μεγαλύνει ἡ ψυχή μου · Ἡ Τιμιωτέρα · ἦχος πλ. δ΄ (ἐκ τοῦ Γα) "
+            "· Κωνσταντίνου Παπαγιάννη · πρόχειρη"
+        )
+        self.assertEqual(short_music_label(title), "Ὠδὴ. Μεγα. πλ.δ΄ Γα")
+
     def test_digital_marker_only_for_digital_titles(self):
         self.assertEqual(short_music_label("Ἄξιόν ἐστιν · ἦχος βαρύς (ψηφιακή)"), "Ἄξ. βαρ. ψηφ.")
         self.assertEqual(short_music_label("Ἄξιόν ἐστιν · ἦχος βαρύς (Ψηφιακή)"), "Ἄξ. βαρ. ψηφ.")

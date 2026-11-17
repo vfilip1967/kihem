@@ -212,6 +212,23 @@ def _variant_label(tokens: list[str]) -> str | None:
     return None
 
 
+def _modal_origin_label(tokens: list[str]) -> str | None:
+    """Return «Γα» or «Νη» from a «ἐκ τοῦ Γα» / «ἐκ τοῦ Νη» phrase.
+
+    Plagal-fourth settings come in two sources with the same tone label; the
+    short form must keep this word or the two menu entries look identical.
+    """
+    prepared = [_prepare(token) for token in tokens]
+    for index in range(len(prepared) - 2):
+        if prepared[index] == "εκ" and prepared[index + 1] == "του":
+            origin = prepared[index + 2]
+            if origin == "γα":
+                return "Γα"
+            if origin == "νη":
+                return "Νη"
+    return None
+
+
 def _significant_tokens(tokens: list[str]) -> list[str]:
     significant = []
     for token in tokens:
@@ -246,8 +263,9 @@ def short_music_label(title: str) -> str:
             label = " ".join(parts)
     else:
         words = _significant_tokens(tokens)
-        without_digital = [tone] if tone else []
-        extras_options = [suffix]
+        origin = _modal_origin_label(tokens)
+        without_digital = ([tone] if tone else []) + ([origin] if origin else [])
+        extras_options = [without_digital + (["ψηφ."] if digital else [])]
         if digital:
             extras_options.append(without_digital)
         label = ""

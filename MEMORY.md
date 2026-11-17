@@ -102,6 +102,14 @@ This file records only durable implementation decisions.
   ἡ Τιμιωτέρα στον ίδιο ήχο…», parses its immediately following explicit
   label, and selects the matching verified score. It must never use a tone
   elsewhere in the document or guess when the local instruction is absent.
+- Decision (2026-11-17, owner): both plagal-fourth Papagiannis Timiotera
+  settings stay attached on Orthros — `papline-tim-pl4ga-private-draft`
+  («ἐκ τοῦ Γα») and `papline-tim-pl4ni-private-draft` («ἐκ τοῦ Νη») — even
+  though both carry the same local «ἦχος πλ. δ΄» instruction; they are
+  different sources (PDF pp. 50–55 and 44–49), not copies. The short menu
+  label keeps the origin (`_modal_origin_label` in `src/music_labels.py`):
+  «Ὠδὴ. Μεγα. πλ.δ΄ Γα ψηφ.» / «… Νη ψηφ.» (24 characters, the limit).
+  Do not drop either one as a duplicate.
 - `src/typesafe_decisions.py` is an optional TypeSafe Jev pilot, enabled only
   by `TYPESAFE_API_KEY` and configured with `KIHEM_TYPESAFE_MODEL` (default
   `jev-latest`). It is a closed-set reviewer for that same local Timiotera
