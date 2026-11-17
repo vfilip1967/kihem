@@ -745,3 +745,25 @@ button:hover { background: var(--wine-dark); }
 .service-text .dcs-reading { font-size: 0.97rem; }
 .service-text .dcs-source { color: var(--muted); font-size: 0.84rem; }
 .service-text .dcs-text { font-size: 0.97rem; }
+
+/* Score transport bar, fixed at the foot of the service page.  It appears
+   while a score plays and its own frame is not fully on screen, so ▶/⏸, ⏹ and
+   the speed stay reachable without scrolling back to the score (17/11/2026). */
+.score-float {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--card); border-top: 3px solid var(--gold);
+  box-shadow: 0 -4px 14px rgba(40, 20, 10, 0.18);
+}
+.score-float[hidden] { display: none; }
+.score-float button {
+  min-width: 2.6rem; min-height: 2.2rem; padding: 2px 8px;
+  font-size: 1.05rem; line-height: 1; color: var(--wine-dark);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 4px; cursor: pointer;
+}
+.score-float .score-float-speed { font-size: 0.9rem; color: var(--wine-dark); white-space: nowrap; }
+.score-float .score-float-title {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.8rem; color: var(--muted);
+}

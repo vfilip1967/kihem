@@ -71,7 +71,11 @@ class AppTests(unittest.TestCase):
         response = self.client.get("/?date=2026-09-13&services=orthros")
         self.assertEqual(response.status_code, 200)
         text = response.get_data(as_text=True)
-        self.assertIn('href="static/app.css?v=20261115-practice-fold"', text)
+        self.assertIn('href="static/app.css?v=20261117-score-transport"', text)
+        # A score frame has a fixed height, and a transport bar follows a playing score.
+        self.assertIn("scoreFrameHeight", text)
+        self.assertIn('id="score-float"', text)
+        self.assertIn('id="score-float-stop"', text)
         # The reading scroll never starts by itself; the reader presses ▶.
         self.assertIn("let paused = true;", text)
         self.assertIn('<span class="label-short" aria-hidden="true">Λειτουρ.</span>', text)

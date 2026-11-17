@@ -110,6 +110,19 @@ This file records only durable implementation decisions.
   label keeps the origin (`_modal_origin_label` in `src/music_labels.py`):
   «Ὠδὴ. Μεγα. πλ.δ΄ Γα ψηφ.» / «… Νη ψηφ.» (24 characters, the limit).
   Do not drop either one as a duplicate.
+- Score playback layout (2026-11-17): the embedded score frame has a fixed
+  height (`scoreFrameHeight` in `index.html`: 80% of the screen, 440–960 px),
+  not the content height, so the service page never moves while a score
+  plays. Inside the frame the transport bar (`#score-toggle`, `#score-stop`,
+  speed) is `position: sticky` at the top of the frame body, and the Neanes
+  player fills the rest. Neanes has no Stop; «Στοπ» pauses on the sounding
+  note. The sounding note (`.audio-selected`) is centred in the Neanes
+  scroller (`.page-background`) by a MutationObserver in
+  `digital_score_public.html`; the page itself is never scrolled. A fixed
+  «score-float» bar at the foot of the service page drives the playing
+  score's own controls when its frame is not fully on screen. Headless Chrome
+  here does not advance playback, so the sound and the note's progression
+  still need a check on a phone.
 - `src/typesafe_decisions.py` is an optional TypeSafe Jev pilot, enabled only
   by `TYPESAFE_API_KEY` and configured with `KIHEM_TYPESAFE_MODEL` (default
   `jev-latest`). It is a closed-set reviewer for that same local Timiotera

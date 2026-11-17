@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ score.incipit }} · ψηφιακή παρτιτούρα</title>
-  <link rel="stylesheet" href="{{ request.script_root }}/static/app.css?v=20261115-practice-fold">
+  <link rel="stylesheet" href="{{ request.script_root }}/static/app.css?v=20261117-score-transport">
   <style>
     /* Inside the service page the score is only a player: no headings or notes. */
     html.embedded .public-score-header, html.embedded .public-score-card,
@@ -13,13 +13,22 @@
     html.embedded .playback-status:not(.error) { display: none; }
     html.embedded .review-main { padding-top: 0; margin-top: 0; }
     html.embedded .public-score-player { margin-top: 0; }
-    /* The service page sizes this iframe to its content (index.html), so the
-       embedded page must never scroll inside its frame (a swipe there pushed
-       the score out and left only the practice panel, 15/11/2026).  A fixed
-       player height, not vh: vh is the iframe's own height, which follows
-       the content, and the two would chase each other. */
-    html.embedded, html.embedded body { overflow: hidden; }
-    html.embedded .neanes-player { height: 600px; min-height: 0; }
+    /* The service page gives this frame a fixed height (index.html), so the
+       score never makes the whole service page move.  The frame's own body is
+       the only scroller: the transport bar sticks to its top, the Neanes
+       player fills the rest, and the practice fold scrolls below it (17/11/2026).
+       The page never scrolls in response to playback. */
+    html.embedded { height: 100%; overflow: hidden; }
+    html.embedded body { height: 100%; overflow-x: hidden; overflow-y: auto; }
+    /* --transport-h is the measured height of the sticky bar (set by script). */
+    html.embedded .neanes-player { height: calc(100vh - var(--transport-h, 60px)); height: calc(100svh - var(--transport-h, 60px)); min-height: 360px; }
+    /* The transport bar (▶/⏸, ⏹, speed) stays in view while the score is
+       played and scrolled.  Standalone pages keep it at the top of the player. */
+    .public-score-player .player-controls {
+      position: sticky; top: 0; z-index: 6; margin: 0; padding: 6px 0;
+      background: var(--card, #fffdf8);
+    }
+    .transport-button { min-width: 2.4rem; font-size: 1rem; line-height: 1; }
     html.embedded .review-body, html.embedded body { min-height: 0; }
     /* Own page: the score comes first, right after the title; the source
        note, warning and downloads follow it (15/11/2026). */
@@ -33,7 +42,8 @@
     }
     /* Phone: the player's own controls in one compact row. */
     @media (max-width: 680px) {
-      .player-controls { flex-wrap: nowrap; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+      /* Wraps to a second row instead of cutting «Ἴσον mp3» at the edge. */
+      .player-controls { flex-wrap: wrap; gap: 3px; }
       .player-controls button, .player-controls select, .player-controls .speed-select {
         font-size: .66rem; padding: 2px 4px; min-height: 26px; white-space: nowrap;
       }
@@ -76,6 +86,8 @@
         <p id="neanes-load-status" class="playback-status" role="status">Φορτώνεται η παρτιτούρα στο Neanes…</p>
         <button id="neanes-retry" class="quiet-button playback-retry" type="button" hidden>Επανάληψη φόρτωσης παρτιτούρας</button>
         <div class="player-controls">
+          <button id="score-toggle" class="quiet-button transport-button" type="button" aria-label="Αναπαραγωγή" title="Αναπαραγωγή ή συνέχιση από τη νότα όπου σταμάτησε">▶</button>
+          <button id="score-stop" class="quiet-button transport-button" type="button" aria-label="Στοπ" title="Στοπ: σταματά εδώ, το ▶ συνεχίζει από την ίδια νότα">⏹</button>
           {% include "_neanes_speed.html" %}
           <button id="ison-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="true" title="Άκουσμα με ή χωρίς ισοκράτημα (Neanes)">Ίσον: ναι</button>
           {% if ison_marks %}
@@ -139,6 +151,90 @@
         <iframe id="neanes-player" class="neanes-player" src="{{ neanes_url }}" title="Neanes player για {{ score.incipit }}" allow="autoplay"></iframe>
 {% include "_neanes_practice.html" %}
 {% include "_neanes_pitch_colors.html" %}
+        <script>
+          /* Transport for the Neanes player.  Neanes has one play/pause button
+             and no stop, so «Στοπ» pauses where the sounding note is and ▶
+             continues from that note.  The sounding note is kept at the centre
+             of the player's own scroller; the page itself is never scrolled. */
+          (() => {
+            const frame = document.getElementById('neanes-player');
+            const toggle = document.getElementById('score-toggle');
+            const stop = document.getElementById('score-stop');
+            if (!frame || !toggle || !stop) return;
+            const neaneDoc = () => { try { return frame.contentDocument; } catch (error) { return null; } };
+            const playing = () => {
+              const doc = neaneDoc();
+              return !!(doc && doc.querySelector('button[aria-label="Pause audio"]'));
+            };
+            const press = (label) => {
+              const doc = neaneDoc();
+              const button = doc && doc.querySelector(`button[aria-label="${label}"]`);
+              if (button) button.click();
+            };
+            const render = () => {
+              const on = playing();
+              toggle.textContent = on ? '⏸' : '▶';
+              toggle.setAttribute('aria-label', on ? 'Παύση' : 'Αναπαραγωγή');
+              toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+            };
+            toggle.addEventListener('click', () => {
+              press(playing() ? 'Pause audio' : 'Play audio');
+              render();
+            });
+            stop.addEventListener('click', () => {
+              if (playing()) press('Pause audio');
+              render();
+            });
+
+            // Centre the sounding note in the nearest scrolling box of the Neanes
+            // document.  Only that box moves; the browser never scrolls the page.
+            let watchedDoc = null;
+            let scheduled = false;
+            const centre = () => {
+              scheduled = false;
+              const doc = neaneDoc();
+              const sounding = doc && doc.querySelector('.audio-selected');
+              if (!sounding) return;
+              const view = doc.defaultView;
+              let box = sounding.parentElement;
+              while (box && box !== doc.body
+                     && !(/(auto|scroll)/.test(view.getComputedStyle(box).overflowY)
+                          && box.scrollHeight > box.clientHeight + 2)) {
+                box = box.parentElement;
+              }
+              if (!box || box === doc.body) return;
+              const target = sounding.getBoundingClientRect();
+              const area = box.getBoundingClientRect();
+              const delta = (target.top + target.height / 2) - (area.top + area.height / 2);
+              if (Math.abs(delta) > 4) box.scrollTop += delta;
+            };
+            const schedule = () => {
+              if (scheduled) return;
+              scheduled = true;
+              window.requestAnimationFrame(centre);
+            };
+            const watch = () => {
+              const doc = neaneDoc();
+              if (!doc || !doc.body || doc === watchedDoc) return;
+              watchedDoc = doc;
+              new MutationObserver(schedule).observe(doc.body, {
+                subtree: true, attributes: true, attributeFilter: ['class'],
+              });
+            };
+            frame.addEventListener('load', () => { watch(); render(); });
+            window.setInterval(() => { watch(); render(); }, 250);
+            watch();
+            render();
+            // The embedded player is sized from the bar's real height, which
+            // grows to two rows on a phone.
+            const bar = document.querySelector('.public-score-player .player-controls');
+            const measureBar = () => {
+              if (bar) document.documentElement.style.setProperty('--transport-h', `${bar.offsetHeight}px`);
+            };
+            measureBar();
+            window.addEventListener('resize', measureBar);
+          })();
+        </script>
       </section>
     {% endif %}
   </main>
