@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Κιβωτός Ακολουθιών</title>
   {% for asset in neanes_prefetch %}<link rel="prefetch" href="{{ asset }}">
-  {% endfor %}<link rel="stylesheet" href="static/app.css?v=20261119-audio-modes">
+  {% endfor %}<link rel="stylesheet" href="static/app.css?v=20261119-foot-bar">
 </head>
 <body>
   <header class="site-header">
@@ -500,6 +500,7 @@
     <button type="button" id="score-float-slower" aria-label="Πιο αργά">−</button>
     <span id="score-float-speed" class="score-float-speed"></span>
     <button type="button" id="score-float-faster" aria-label="Πιο γρήγορα">+</button>
+    <span id="score-float-ison" class="score-float-ison" hidden></span>
     <button type="button" id="score-float-melody" class="score-float-switch" aria-pressed="true" title="Ηχητική ακρόαση των νοτών">Νότες: ON</button>
     <button type="button" id="score-float-drone" class="score-float-switch" aria-pressed="true" title="Ισοκράτημα του Neanes (synth)">Ίσον: ON</button>
     <button type="button" id="score-float-mp3" class="score-float-switch" aria-pressed="false" title="Ισοκράτης από τα mp3">Ίσον mp3: OFF</button>
@@ -522,11 +523,21 @@
         const nd = neanesDoc(innerDoc(frame));
         return !!(nd && nd.querySelector('.audio-selected'));
       };
+      // Neanes drops the sounding note when it pauses, so the bar keeps the
+      // score it was showing for as long as that player exists: the ▶ and the
+      // ⏹ must stay reachable after a pause.
+      const hasPlayer = (frame) => {
+        const nd = neanesDoc(innerDoc(frame));
+        return !!(nd && (nd.querySelector('button[aria-label="Pause audio"]')
+          || nd.querySelector('button[aria-label="Play audio"]')));
+      };
       let active = null;
       const findActive = () => {
-        if (active && hasSounding(active)) return active;
-        active = [...document.querySelectorAll('iframe.digital-score-frame')].find(hasSounding) || null;
-        return active;
+        const sounding = [...document.querySelectorAll('iframe.digital-score-frame')].find(hasSounding);
+        if (sounding) { active = sounding; return active; }
+        if (active && hasPlayer(active)) return active;
+        active = null;
+        return null;
       };
       const send = (id) => {
         if (!active) return;
@@ -546,6 +557,11 @@
         if (!frame) { bar.hidden = true; return; }
         bar.hidden = false;
         const inner = innerDoc(frame);
+        // The isokratis line (its pitch and mp3) follows the frame's own status.
+        const isonLine = $('score-float-ison');
+        const isonSource = inner && inner.getElementById('ison-mp3-status');
+        const isonText = isonSource && !isonSource.hidden ? isonSource.textContent : '';
+        if (isonLine) { isonLine.textContent = isonText; isonLine.hidden = !isonText; }
         // Each switch mirrors the frame's own button (text, pressed, disabled).
         for (const [own, source] of switchButtons) {
           const src = inner && inner.getElementById(source);

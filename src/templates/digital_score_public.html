@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ score.incipit }} · ψηφιακή παρτιτούρα</title>
-  <link rel="stylesheet" href="{{ request.script_root }}/static/app.css?v=20261119-audio-modes">
+  <link rel="stylesheet" href="{{ request.script_root }}/static/app.css?v=20261119-foot-bar">
   <style>
     /* Inside the service page the score is only a player: no headings or notes. */
     html.embedded .public-score-header, html.embedded .public-score-card,
@@ -114,57 +114,82 @@
             let off = false;
             let mp3 = false;
             let melody = true;
+            // Neanes reads its audio options only when it starts.  A switch
+            // changed while the score plays is shown at once (with ⟳) and applied
+            // by a reload as soon as the playback is paused or stopped.
+            let pending = false;
+            const neanesDoc = () => {
+              const frame = document.getElementById('neanes-player');
+              try { return frame ? frame.contentDocument : null; } catch (error) { return null; }
+            };
+            const playing = () => {
+              const doc = neanesDoc();
+              return !!(doc && doc.querySelector('button[aria-label="Pause audio"]'));
+            };
             try {
               off = localStorage.getItem(droneKey) === 'off';
               melody = localStorage.getItem(melodyKey) !== 'off';
               {% if ison_marks %}mp3 = localStorage.getItem(mp3Key) === 'on';{% endif %}
               const saved = JSON.parse(localStorage.getItem('audioOptionsDefault') || '{}') || {};
-              // Neanes mutes a channel when its level is null (-∞ dB).  The drone
-              // has its own switch and is silenced by the mp3 mode (the numbered
-              // mp3 carries the ison, so two drones would sound together).  The
-              // notes switch does not touch it: the synth drone can sound alone.
+              // Neanes mutes a channel when its level is null (-∞ dB).  The synth
+              // drone is silenced by the mp3 mode (the numbered mp3 carries the ison)
+              // and by its own switch.  Alone it is louder (0 dB) than under the
+              // notes (-8 dB), so the isokratis can be heard on its own.
               saved.volumeMelody = melody ? 0 : null;
               if (off || mp3) saved.volumeIson = null;
-              else if (typeof saved.volumeIson !== 'number') saved.volumeIson = -8;
+              else saved.volumeIson = melody ? -8 : 0;
               localStorage.setItem('audioOptionsDefault', JSON.stringify(saved));
             } catch (error) { /* storage unavailable: Neanes keeps its defaults */ }
-            const button = document.getElementById('ison-toggle');
-            if (button) {
-              const droneOn = !(off || mp3);
-              button.textContent = droneOn ? 'Ίσον: ON' : 'Ίσον: OFF';
-              button.setAttribute('aria-pressed', droneOn ? 'true' : 'false');
-              button.addEventListener('click', () => {
-                try { localStorage.setItem(droneKey, off ? 'on' : 'off'); } catch (error) { return; }
-                window.location.reload();
-              });
-            }
+            const droneButton = document.getElementById('ison-toggle');
             const melodyButton = document.getElementById('melody-toggle');
-            if (melodyButton) {
-              melodyButton.textContent = melody ? 'Νότες: ON' : 'Νότες: OFF';
-              melodyButton.setAttribute('aria-pressed', melody ? 'true' : 'false');
-              melodyButton.addEventListener('click', () => {
-                try { localStorage.setItem(melodyKey, melody ? 'off' : 'on'); } catch (error) { return; }
-                window.location.reload();
-              });
-            }
             const mp3Button = document.getElementById('ison-mp3-toggle');
-            if (!mp3Button) return;
-            const mp3Label = (on) => `Ίσον mp3: ${on ? 'ON' : 'OFF'}`;
-            const renderMp3 = () => {
-              mp3Button.textContent = mp3Label(mp3);
-              mp3Button.setAttribute('aria-pressed', mp3 ? 'true' : 'false');
+            const mark = () => (pending ? ' ⟳' : '');
+            const render = () => {
+              const droneOn = !(off || mp3);
+              if (droneButton) {
+                droneButton.textContent = (droneOn ? 'Ίσον: ON' : 'Ίσον: OFF') + mark();
+                droneButton.setAttribute('aria-pressed', droneOn ? 'true' : 'false');
+              }
+              if (melodyButton) {
+                melodyButton.textContent = (melody ? 'Νότες: ON' : 'Νότες: OFF') + mark();
+                melodyButton.setAttribute('aria-pressed', melody ? 'true' : 'false');
+              }
+              if (mp3Button) {
+                mp3Button.textContent = `Ίσον mp3: ${mp3 ? 'ON' : 'OFF'}` + mark();
+                mp3Button.setAttribute('aria-pressed', mp3 ? 'true' : 'false');
+              }
             };
-            renderMp3();
+            const commit = (key, value) => {
+              try { localStorage.setItem(key, value); } catch (error) { return; }
+              if (playing()) { pending = true; render(); return; }
+              window.location.reload();
+            };
+            if (droneButton) droneButton.addEventListener('click', () => {
+              off = !off;
+              render();
+              commit(droneKey, off ? 'off' : 'on');
+            });
+            if (melodyButton) melodyButton.addEventListener('click', () => {
+              melody = !melody;
+              render();
+              commit(melodyKey, melody ? 'on' : 'off');
+            });
+            if (mp3Button) mp3Button.addEventListener('click', () => {
+              mp3 = !mp3;
+              render();
+              commit(mp3Key, mp3 ? 'on' : 'off');
+            });
+            // Apply a pending change once the playback has stopped.
+            window.setInterval(() => {
+              if (pending && !playing()) window.location.reload();
+            }, 300);
+            render();
             const volumeLabel = document.getElementById('ison-mp3-volume-label');
             const status = document.getElementById('ison-mp3-status');
             if (mp3) {
               if (volumeLabel) volumeLabel.hidden = false;
               if (status) status.hidden = false;
             }
-            mp3Button.addEventListener('click', () => {
-              try { localStorage.setItem(mp3Key, mp3 ? 'off' : 'on'); } catch (error) { return; }
-              window.location.reload();
-            });
           })();
         </script>
 {% include "_neanes_isolate.html" %}

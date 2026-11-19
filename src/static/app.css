@@ -779,3 +779,6 @@ button:hover { background: var(--wine-dark); }
 .score-float .score-float-switch[aria-pressed="true"] { background: var(--card); border-color: var(--gold); color: var(--wine); }
 .score-float .score-float-switch:disabled { opacity: 0.5; cursor: default; }
 @media (max-width: 480px) { .score-float .score-float-title { display: none; } }
+/* The isokratis line (pitch and mp3) takes its own row in the foot bar. */
+.score-float .score-float-ison { flex: 1 0 100%; font-size: 0.85rem; color: var(--wine-dark); padding: 0 2px; }
+.score-float .score-float-ison[hidden] { display: none; }
