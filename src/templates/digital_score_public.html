@@ -22,6 +22,9 @@
     html.embedded body { height: 100%; overflow-x: hidden; overflow-y: auto; }
     /* --transport-h is the measured height of the sticky bar (set by script). */
     html.embedded .neanes-player { height: calc(100vh - var(--transport-h, 60px)); height: calc(100svh - var(--transport-h, 60px)); min-height: 360px; }
+    /* Inside the service page the three sound switches sit in the foot bar
+       (index.html) while the score plays, not above the Neanes frame. */
+    html.embedded #melody-toggle, html.embedded #ison-toggle, html.embedded #ison-mp3-toggle { display: none; }
     /* The transport bar (▶/⏸, ⏹, speed) stays in view while the score is
        played and scrolled.  Standalone pages keep it at the top of the player. */
     .public-score-player .player-controls {
@@ -239,7 +242,13 @@
               });
             };
             frame.addEventListener('load', () => { watch(); render(); });
-            window.setInterval(() => { watch(); render(); }, 250);
+            // While the score plays the sounding note is kept at the centre, even
+            // when Neanes moves it without changing its class.
+            window.setInterval(() => {
+              watch();
+              render();
+              if (playing()) schedule();
+            }, 250);
             watch();
             render();
             // The embedded player is sized from the bar's real height, which
@@ -804,15 +813,11 @@
           return;
         }
         isonMissing = 0;
-        // The melody note that sounds now, named by the score's own note labels,
-        // so the chanter can see which note the isokratis belongs to.
-        const names = noteLabels && noteLabels[String(n - elementIdBase)];
-        const noteText = names && names.length ? `Νότα: ${names.join(' → ')} · ` : '';
         const mark = isonChosenMark(n - elementIdBase);
         if (!mark) {
           // Before the first mark there is no drone; keep the loop position
           // so a later mark can resume without an unnecessary retrigger.
-          isonShowStatus(`${noteText}χωρίς ισοκράτη`);
+          isonShowStatus(`χωρίς ισοκράτη`);
           if (isonPlaying) isonPause();
           return;
         }
@@ -821,13 +826,13 @@
           // Unison: the melody itself carries the pitch.  Silence the mp3 and
           // wait for the next non-Unison mark.
           if (isonPlaying) isonPause();
-          isonShowStatus(`${noteText}Ισοκράτης mp3: σιωπή (Unison)`);
+          isonShowStatus(`Ισοκράτης mp3: σιωπή (Unison)`);
           return;
         }
         const number = isonMarkNumbers[name];
         if (number == null) return; // unknown mark: ignore
         if (!isonNumbers.has(number)) {
-          isonShowStatus(`${noteText}το mp3 ${number} του ισοκράτη δεν είναι διαθέσιμο.`);
+          isonShowStatus(`το mp3 ${number} του ισοκράτη δεν είναι διαθέσιμο.`);
           if (isonPlaying) isonStop();
           return;
         }
@@ -838,7 +843,7 @@
           isonAudio.load();
           changed = true;
         }
-        isonShowStatus(`${noteText}Ισοκράτης mp3: ${name.replace('Ison.', '')} · ${number}.mp3${isonAuto ? ' · αυτόματη προεπιλογή, όχι από το PDF' : ''}`);
+        isonShowStatus(`Ισοκράτης mp3: ${name.replace('Ison.', '')} · ${number}.mp3${isonAuto ? ' · αυτόματη προεπιλογή, όχι από το PDF' : ''}`);
         if (document.hidden) { isonStop(); return; }
         if (!isonPlaying || changed) isonStart();
       };

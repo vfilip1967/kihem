@@ -771,3 +771,11 @@ button:hover { background: var(--wine-dark); }
 /* The mp3 status (note and isokratis) sits on its own full-width line in the
    transport bar, so the chanter reads the note while the mp3 plays. */
 .player-controls .ison-mp3-status { flex: 1 0 100%; margin: 0; padding: 2px 4px; color: var(--wine-dark); line-height: 1.35; }
+
+/* The foot bar wraps on a phone: transport on the first row, the three sound
+   switches on the second.  The title gives way first. */
+.score-float { flex-wrap: wrap; row-gap: 6px; }
+.score-float .score-float-switch { font-size: 0.8rem; min-width: 0; padding: 2px 6px; }
+.score-float .score-float-switch[aria-pressed="true"] { background: var(--card); border-color: var(--gold); color: var(--wine); }
+.score-float .score-float-switch:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 480px) { .score-float .score-float-title { display: none; } }

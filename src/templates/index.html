@@ -500,6 +500,9 @@
     <button type="button" id="score-float-slower" aria-label="Πιο αργά">−</button>
     <span id="score-float-speed" class="score-float-speed"></span>
     <button type="button" id="score-float-faster" aria-label="Πιο γρήγορα">+</button>
+    <button type="button" id="score-float-melody" class="score-float-switch" aria-pressed="true" title="Ηχητική ακρόαση των νοτών">Νότες: ON</button>
+    <button type="button" id="score-float-drone" class="score-float-switch" aria-pressed="true" title="Ισοκράτημα του Neanes (synth)">Ίσον: ON</button>
+    <button type="button" id="score-float-mp3" class="score-float-switch" aria-pressed="false" title="Ισοκράτης από τα mp3">Ίσον mp3: OFF</button>
   </div>
   <script>
     /* A transport bar at the foot of the page for the score that is playing (or
@@ -531,13 +534,27 @@
         const button = inner && inner.getElementById(id);
         if (button) button.click();
       };
+      // The bar shows for the whole time a score plays (or stays paused on a
+      // note), at the foot of the screen, with the three sound switches.
+      const switchButtons = [
+        ['score-float-melody', 'melody-toggle'],
+        ['score-float-drone', 'ison-toggle'],
+        ['score-float-mp3', 'ison-mp3-toggle'],
+      ];
       const sync = () => {
         const frame = findActive();
         if (!frame) { bar.hidden = true; return; }
-        const rect = frame.getBoundingClientRect();
-        bar.hidden = rect.top >= 0 && rect.bottom <= window.innerHeight;
-        if (bar.hidden) return;
+        bar.hidden = false;
         const inner = innerDoc(frame);
+        // Each switch mirrors the frame's own button (text, pressed, disabled).
+        for (const [own, source] of switchButtons) {
+          const src = inner && inner.getElementById(source);
+          const target = $(own);
+          if (!src || !target) continue;
+          target.textContent = src.textContent;
+          target.setAttribute('aria-pressed', src.getAttribute('aria-pressed') || 'false');
+          target.disabled = src.disabled;
+        }
         const nd = neanesDoc(inner);
         const playing = !!(nd && nd.querySelector('button[aria-label="Pause audio"]'));
         const toggle = $('score-float-toggle');
@@ -552,6 +569,11 @@
       $('score-float-stop').addEventListener('click', () => { send('score-stop'); sync(); });
       $('score-float-slower').addEventListener('click', () => { send('speed-slower'); sync(); });
       $('score-float-faster').addEventListener('click', () => { send('speed-faster'); sync(); });
+      // The switches reload the frame, as they do inside it, so the bar follows
+      // the score again when it starts playing.
+      $('score-float-melody').addEventListener('click', () => { send('melody-toggle'); });
+      $('score-float-drone').addEventListener('click', () => { send('ison-toggle'); });
+      $('score-float-mp3').addEventListener('click', () => { send('ison-mp3-toggle'); });
       window.addEventListener('scroll', sync, { passive: true });
       window.addEventListener('resize', sync);
       window.setInterval(sync, 400);
