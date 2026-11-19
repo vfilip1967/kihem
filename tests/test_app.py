@@ -71,7 +71,7 @@ class AppTests(unittest.TestCase):
         response = self.client.get("/?date=2026-09-13&services=orthros")
         self.assertEqual(response.status_code, 200)
         text = response.get_data(as_text=True)
-        self.assertIn('href="static/app.css?v=20261119-foot-bar"', text)
+        self.assertIn('href="static/app.css?v=20261119-foot-note"', text)
         # A score frame has a fixed height, and a transport bar follows a playing score.
         self.assertIn("scoreFrameHeight", text)
         self.assertIn('id="score-float"', text)

@@ -772,13 +772,19 @@ button:hover { background: var(--wine-dark); }
    transport bar, so the chanter reads the note while the mp3 plays. */
 .player-controls .ison-mp3-status { flex: 1 0 100%; margin: 0; padding: 2px 4px; color: var(--wine-dark); line-height: 1.35; }
 
-/* The foot bar wraps on a phone: transport on the first row, the three sound
-   switches on the second.  The title gives way first. */
-.score-float { flex-wrap: wrap; row-gap: 6px; }
-.score-float .score-float-switch { font-size: 0.8rem; min-width: 0; padding: 2px 6px; }
+/* The foot bar is one compact row on every screen: no title, small controls,
+   and the isokratis line takes the remaining width with an ellipsis. */
+.score-float {
+  flex-wrap: nowrap; gap: 4px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+.score-float button { min-width: 0; min-height: 1.9rem; padding: 1px 5px; font-size: 0.82rem; }
+.score-float .score-float-title { display: none; }
+.score-float .score-float-speed { font-size: 0.75rem; }
+.score-float .score-float-switch { font-size: 0.7rem; padding: 1px 4px; white-space: nowrap; }
 .score-float .score-float-switch[aria-pressed="true"] { background: var(--card); border-color: var(--gold); color: var(--wine); }
 .score-float .score-float-switch:disabled { opacity: 0.5; cursor: default; }
-@media (max-width: 480px) { .score-float .score-float-title { display: none; } }
-/* The isokratis line (pitch and mp3) takes its own row in the foot bar. */
-.score-float .score-float-ison { flex: 1 0 100%; font-size: 0.85rem; color: var(--wine-dark); padding: 0 2px; }
+.score-float .score-float-ison {
+  display: block; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.7rem; color: var(--wine-dark); padding: 0 2px;
+}
 .score-float .score-float-ison[hidden] { display: none; }

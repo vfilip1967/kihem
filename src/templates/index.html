@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Κιβωτός Ακολουθιών</title>
   {% for asset in neanes_prefetch %}<link rel="prefetch" href="{{ asset }}">
-  {% endfor %}<link rel="stylesheet" href="static/app.css?v=20261119-foot-bar">
+  {% endfor %}<link rel="stylesheet" href="static/app.css?v=20261119-foot-note">
 </head>
 <body>
   <header class="site-header">
@@ -561,7 +561,14 @@
         const isonLine = $('score-float-ison');
         const isonSource = inner && inner.getElementById('ison-mp3-status');
         const isonText = isonSource && !isonSource.hidden ? isonSource.textContent : '';
-        if (isonLine) { isonLine.textContent = isonText; isonLine.hidden = !isonText; }
+        // In the one-row bar only the isokratis pitch fits: «mp3 Ni».  The full
+        // line (pitch and file) stays in the tooltip.
+        if (isonLine) {
+          const pitch = isonText && (isonText.match(/mp3: ([^·(]+)/) || [])[1];
+          isonLine.textContent = isonText ? (pitch ? pitch.trim() : '…') : '';
+          isonLine.title = isonText;
+          isonLine.hidden = !isonText;
+        }
         // Each switch mirrors the frame's own button (text, pressed, disabled).
         for (const [own, source] of switchButtons) {
           const src = inner && inner.getElementById(source);
