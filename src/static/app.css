@@ -767,3 +767,7 @@ button:hover { background: var(--wine-dark); }
   flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 0.8rem; color: var(--muted);
 }
+
+/* The mp3 status (note and isokratis) sits on its own full-width line in the
+   transport bar, so the chanter reads the note while the mp3 plays. */
+.player-controls .ison-mp3-status { flex: 1 0 100%; margin: 0; padding: 2px 4px; color: var(--wine-dark); line-height: 1.35; }

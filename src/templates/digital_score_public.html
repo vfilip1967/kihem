@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ score.incipit }} · ψηφιακή παρτιτούρα</title>
-  <link rel="stylesheet" href="{{ request.script_root }}/static/app.css?v=20261117-score-transport">
+  <link rel="stylesheet" href="{{ request.script_root }}/static/app.css?v=20261119-audio-modes">
   <style>
     /* Inside the service page the score is only a player: no headings or notes. */
     html.embedded .public-score-header, html.embedded .public-score-card,
@@ -89,15 +89,14 @@
           <button id="score-toggle" class="quiet-button transport-button" type="button" aria-label="Αναπαραγωγή" title="Αναπαραγωγή ή συνέχιση από τη νότα όπου σταμάτησε">▶</button>
           <button id="score-stop" class="quiet-button transport-button" type="button" aria-label="Στοπ" title="Στοπ: σταματά εδώ, το ▶ συνεχίζει από την ίδια νότα">⏹</button>
           {% include "_neanes_speed.html" %}
-          <button id="ison-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="true" title="Άκουσμα με ή χωρίς ισοκράτημα (Neanes)">Ίσον: ναι</button>
+          <button id="melody-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="true" title="Ηχητική ακρόαση των νοτών από το Neanes">Νότες: ON</button>
+          <button id="ison-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="true" title="Ισοκράτημα του Neanes (synth)">Ίσον: ON</button>
+          <button id="ison-mp3-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="false"{% if not ison_marks %} disabled{% endif %} title="{% if not ison_marks %}Δεν υπάρχουν ενδείξεις ισοκράτη για αυτό το κομμάτι{% elif ison_auto %}Αυτόματη προεπιλογή ισοκράτη ανά ήχο· δεν προέρχεται από το PDF{% else %}Ισοκράτης από τα mp3 που ακολουθεί τις ενδείξεις της παρτιτούρας{% endif %}">Ίσον mp3: OFF</button>
           {% if ison_marks %}
-          <button id="ison-mp3-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="false" title="{% if ison_auto %}Αυτόματη προεπιλογή ισοκράτη ανά ήχο· δεν προέρχεται από το PDF{% else %}Ισοκράτης από τα mp3 που ακολουθεί τις ενδείξεις της παρτιτούρας{% endif %}">Ίσον mp3: όχι</button>
           <label id="ison-mp3-volume-label" class="ison-mp3-volume" hidden>🔊 <input id="ison-mp3-volume" type="range" min="0" max="100" value="70" aria-label="Ένταση ισοκράτη mp3"></label>
+          <span id="ison-mp3-status" class="ison-mp3-status" role="status" hidden></span>
           {% endif %}
         </div>
-        {% if ison_marks %}
-        <span id="ison-mp3-status" class="playback-status ison-mp3-status" role="status" hidden></span>
-        {% endif %}
         <script>
           /* The ison drone is a separate Neanes synth.  A melody note on the drone's
              pitch merges with it, so students can switch the drone off.  Neanes reads
@@ -108,28 +107,46 @@
           (() => {
             const droneKey = 'kihem-ison-drone';
             const mp3Key = 'kihem-ison-mp3';
+            const melodyKey = 'kihem-melody';
             let off = false;
             let mp3 = false;
+            let melody = true;
             try {
               off = localStorage.getItem(droneKey) === 'off';
+              melody = localStorage.getItem(melodyKey) !== 'off';
               {% if ison_marks %}mp3 = localStorage.getItem(mp3Key) === 'on';{% endif %}
               const saved = JSON.parse(localStorage.getItem('audioOptionsDefault') || '{}') || {};
+              // Neanes mutes a channel when its level is null (-∞ dB).  The drone
+              // has its own switch and is silenced by the mp3 mode (the numbered
+              // mp3 carries the ison, so two drones would sound together).  The
+              // notes switch does not touch it: the synth drone can sound alone.
+              saved.volumeMelody = melody ? 0 : null;
               if (off || mp3) saved.volumeIson = null;
               else if (typeof saved.volumeIson !== 'number') saved.volumeIson = -8;
               localStorage.setItem('audioOptionsDefault', JSON.stringify(saved));
             } catch (error) { /* storage unavailable: Neanes keeps its defaults */ }
             const button = document.getElementById('ison-toggle');
             if (button) {
-              button.textContent = (off || mp3) ? 'Ίσον: όχι' : 'Ίσον: ναι';
-              button.setAttribute('aria-pressed', (off || mp3) ? 'false' : 'true');
+              const droneOn = !(off || mp3);
+              button.textContent = droneOn ? 'Ίσον: ON' : 'Ίσον: OFF';
+              button.setAttribute('aria-pressed', droneOn ? 'true' : 'false');
               button.addEventListener('click', () => {
                 try { localStorage.setItem(droneKey, off ? 'on' : 'off'); } catch (error) { return; }
                 window.location.reload();
               });
             }
+            const melodyButton = document.getElementById('melody-toggle');
+            if (melodyButton) {
+              melodyButton.textContent = melody ? 'Νότες: ON' : 'Νότες: OFF';
+              melodyButton.setAttribute('aria-pressed', melody ? 'true' : 'false');
+              melodyButton.addEventListener('click', () => {
+                try { localStorage.setItem(melodyKey, melody ? 'off' : 'on'); } catch (error) { return; }
+                window.location.reload();
+              });
+            }
             const mp3Button = document.getElementById('ison-mp3-toggle');
             if (!mp3Button) return;
-            const mp3Label = (on) => `Ίσον mp3: ${on ? 'ναι' : 'όχι'}`;
+            const mp3Label = (on) => `Ίσον mp3: ${on ? 'ON' : 'OFF'}`;
             const renderMp3 = () => {
               mp3Button.textContent = mp3Label(mp3);
               mp3Button.setAttribute('aria-pressed', mp3 ? 'true' : 'false');
@@ -787,10 +804,15 @@
           return;
         }
         isonMissing = 0;
+        // The melody note that sounds now, named by the score's own note labels,
+        // so the chanter can see which note the isokratis belongs to.
+        const names = noteLabels && noteLabels[String(n - elementIdBase)];
+        const noteText = names && names.length ? `Νότα: ${names.join(' → ')} · ` : '';
         const mark = isonChosenMark(n - elementIdBase);
         if (!mark) {
           // Before the first mark there is no drone; keep the loop position
           // so a later mark can resume without an unnecessary retrigger.
+          isonShowStatus(`${noteText}χωρίς ισοκράτη`);
           if (isonPlaying) isonPause();
           return;
         }
@@ -799,13 +821,13 @@
           // Unison: the melody itself carries the pitch.  Silence the mp3 and
           // wait for the next non-Unison mark.
           if (isonPlaying) isonPause();
-          isonShowStatus('Ισοκράτης mp3: σιωπή (Unison)');
+          isonShowStatus(`${noteText}Ισοκράτης mp3: σιωπή (Unison)`);
           return;
         }
         const number = isonMarkNumbers[name];
         if (number == null) return; // unknown mark: ignore
         if (!isonNumbers.has(number)) {
-          isonShowStatus(`Το mp3 ${number} του ισοκράτη δεν είναι διαθέσιμο.`);
+          isonShowStatus(`${noteText}το mp3 ${number} του ισοκράτη δεν είναι διαθέσιμο.`);
           if (isonPlaying) isonStop();
           return;
         }
@@ -816,7 +838,7 @@
           isonAudio.load();
           changed = true;
         }
-        isonShowStatus(`Ισοκράτης mp3: ${name.replace('Ison.', '')} · ${number}.mp3${isonAuto ? ' · αυτόματη προεπιλογή, όχι από το PDF' : ''}`);
+        isonShowStatus(`${noteText}Ισοκράτης mp3: ${name.replace('Ison.', '')} · ${number}.mp3${isonAuto ? ' · αυτόματη προεπιλογή, όχι από το PDF' : ''}`);
         if (document.hidden) { isonStop(); return; }
         if (!isonPlaying || changed) isonStart();
       };
