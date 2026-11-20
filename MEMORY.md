@@ -110,19 +110,39 @@ This file records only durable implementation decisions.
   label keeps the origin (`_modal_origin_label` in `src/music_labels.py`):
   «Ὠδὴ. Μεγα. πλ.δ΄ Γα ψηφ.» / «… Νη ψηφ.» (24 characters, the limit).
   Do not drop either one as a duplicate.
-- Score playback layout (2026-11-17): the embedded score frame has a fixed
+- Score playback layout (2026-11-17/20): the embedded score frame has a fixed
   height (`scoreFrameHeight` in `index.html`: 80% of the screen, 440–960 px),
   not the content height, so the service page never moves while a score
   plays. Inside the frame the transport bar (`#score-toggle`, `#score-stop`,
   speed) is `position: sticky` at the top of the frame body, and the Neanes
-  player fills the rest. Neanes has no Stop; «Στοπ» pauses on the sounding
-  note. The sounding note (`.audio-selected`) is centred in the Neanes
-  scroller (`.page-background`) by a MutationObserver in
-  `digital_score_public.html`; the page itself is never scrolled. A fixed
-  «score-float» bar at the foot of the service page drives the playing
-  score's own controls when its frame is not fully on screen. Headless Chrome
-  here does not advance playback, so the sound and the note's progression
-  still need a check on a phone.
+  player fills the rest (its height is `100svh − --transport-h`, the bar's
+  measured height). Neanes has no Stop; «Στοπ» pauses on the sounding note.
+  The sounding note (`.audio-selected`) is centred in the Neanes scroller
+  (`.page-background`) by a MutationObserver plus a 250 ms re-centre while the
+  score plays, in `digital_score_public.html`; the page itself is never
+  scrolled. Neanes drops `.audio-selected` when it pauses, so the foot bar
+  keeps its score until another one plays.
+- Foot bar («score-float» in `index.html`): one compact row on a 390 px phone,
+  no title, shown for the whole time a score is active. It holds ▶/⏸, ⏹, −/+
+  with the speed, the isokratis pitch of the mp3 (just «Ni»; the full line is
+  the tooltip) and the three sound switches. It sends every command to the
+  controls inside the score frame (`#score-toggle`, `#score-stop`,
+  `#speed-slower/faster`, `#melody-toggle`, `#ison-toggle`,
+  `#ison-mp3-toggle`) and mirrors their text. Inside the service page those
+  three switches are hidden in the frame (`html.embedded`); on the standalone
+  score page they stay in the top bar.
+- Sound switches (2026-11-20): «Νότες», «Ίσον» (Neanes synth drone) and
+  «Ίσον mp3», each ON/OFF, always shown (the mp3 one is disabled without ison
+  marks). Keys `kihem-melody`, `kihem-ison-drone`, `kihem-ison-mp3`. Neanes
+  mutes a channel with a `null` level in `audioOptionsDefault` and reads it
+  only when it starts. The synth is silenced by the mp3 mode (two drones must
+  never sound together) and by its own switch, never by the notes switch; it
+  is at 0 dB when it sounds alone (notes off) and −8 dB under the notes. A
+  switch pressed while the score plays does not reload (that stopped the
+  playback): it shows ⟳ and the reload happens once playback is paused or
+  stopped. Headless Chrome here does not advance playback or pause Neanes
+  reliably, so sound, the note's progression and the deferred reload still
+  need a check on a phone.
 - `src/typesafe_decisions.py` is an optional TypeSafe Jev pilot, enabled only
   by `TYPESAFE_API_KEY` and configured with `KIHEM_TYPESAFE_MODEL` (default
   `jev-latest`). It is a closed-set reviewer for that same local Timiotera
