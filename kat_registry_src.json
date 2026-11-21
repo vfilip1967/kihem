@@ -5,11 +5,11 @@
   "composer": "Ἰωάννου Πρωτοψάλτου",
   "tone": "α΄",
   "section_pdf_page": 145,
-  "first_incipit": "Χριστὸς γεννᾶται",
+  "first_incipit": "Χριστὸς γεννᾶται, δοξάσατε",
   "odes": {
    "α": {
     "id": "papline-kat-eis-s-α-private-draft",
-    "incipit": "Χριστὸς γεννᾶται",
+    "incipit": "Χριστὸς γεννᾶται, δοξάσατε",
     "status": "pass-with-warnings"
    },
    "γ": {
@@ -29,17 +29,17 @@
    },
    "ς": {
     "id": "papline-kat-eis-s-ς-private-draft",
-    "incipit": "Σπλάγχνων Ἰωνᾶν",
+    "incipit": "Σπλάγχνων Ἰωνᾶν ἔμβρυον ἀπήμεσεν",
     "status": "pass-with-warnings"
    },
    "ζ": {
     "id": "papline-kat-eis-s-ζ-private-draft",
-    "incipit": "Οἱ Παῖδες",
+    "incipit": "Οἱ Παῖδες εὐσεβείᾳ συντραφέντες",
     "status": "pass-with-warnings"
    },
    "η": {
     "id": "papline-kat-eis-s-η-private-draft",
-    "incipit": "Θαύματος ὑπερφυοῦς",
+    "incipit": "Θαύματος ὑπερφυοῦς ἡ δροσοβόλος",
     "status": "pass-with-warnings"
    },
    "θ": {

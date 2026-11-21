@@ -1104,27 +1104,27 @@ class AnastasimatarionTests(unittest.TestCase):
         self.assertLess(result.html.index("cross-katavasies"), result.html.index("Ὠδὴ θ΄"))
 
     def test_short_first_eirmos_set_is_left_to_the_printed_scan(self):
-        # The Eisodia set's first eirmos «Χριστὸς γεννᾶται» has only two
-        # words.  A phrase that short cannot safely identify the feast, so the
+        # The Palm-Sunday (Βαΐων) set's first eirmos «Ὤφθησαν» is a single
+        # word.  A phrase that short cannot safely identify the feast, so the
         # generator leaves the set out and the printed scan stays.
         score_ids = [
-            "papline-kat-eis-s-1-private-draft",
-            "papline-kat-eis-s-3-private-draft",
-            "papline-kat-eis-s-4-private-draft",
-            "papline-kat-eis-s-5-private-draft",
-            "papline-kat-eis-s-6-private-draft",
-            "papline-kat-eis-s-7-private-draft",
-            "papline-kat-eis-s-8-private-draft",
-            "papline-kat-eis-s-9-private-draft",
+            "papline-kat-vaion-s-α-private-draft",
+            "papline-kat-vaion-s-γ-private-draft",
+            "papline-kat-vaion-s-δ-private-draft",
+            "papline-kat-vaion-s-ε-private-draft",
+            "papline-kat-vaion-s-ς-private-draft",
+            "papline-kat-vaion-s-ζ-private-draft",
+            "papline-kat-vaion-s-η-private-draft",
+            "papline-kat-vaion-s-θ-private-draft",
         ]
         source = (
             "Καταβασίες<br>"
-            "Χριστὸς γεννᾶται, δοξάσατε.<br>"
-            "Τὴν Θεοτόκον καὶ Μητέρα τοῦ Φωτός, ἐν ὕμνοις τιμῶντες μεγαλύνωμεν.<br>"
+            "Ὤφθησαν.<br>"
+            "Τὴν Θεοτόκον καὶ Μητέρα τοῦ Φωτός, ἐν ὕμνοις τιμῶντες μεγαλύνωμεν.<br>"
             "Κατόπιν ψάλλεται ἡ θ΄ Ωδή των καταβασιών"
         )
         result = enrich_service_html(
-            date(2026, 11, 21),
+            date(2027, 4, 18),
             "orthros",
             source,
             verified_digital_scores=set(score_ids),
@@ -1133,6 +1133,50 @@ class AnastasimatarionTests(unittest.TestCase):
         self.assertEqual(result.attachment_count, 0)
         for score_id in score_ids:
             self.assertNotIn(score_id, result.html)
+
+    def test_christmas_eirmos_katavasies_attach_on_an_ordinary_day_before_advent_sunday(self):
+        # Owner, 21/11/2026: from the feast of the Entry (21/11) the ordinary
+        # Theotokos katavasies are replaced by the Christmas-canon eirmoi
+        # («Χριστὸς γεννᾶται, δοξάσατε») on every day up to (but not
+        # including) the Sunday before Christmas, which has its own set
+        # (see test_sunday_before_christmas_digital_katavasies_use_the_first_eirmos_in_ode_order).
+        score_ids = [
+            "papline-kat-eis-s-1-private-draft",
+            "papline-kat-eis-s-3-private-draft",
+            "papline-kat-eis-s-4-private-draft",
+            "papline-kat-eis-s-5-private-draft",
+            "papline-kat-eis-s-6-private-draft",
+            "papline-kat-eis-s-7-private-draft",
+            "papline-kat-eis-s-8-private-draft",
+        ]
+        source = (
+            "Καταβασίες Καταβασίες τῆς Χριστοῦ Γεννήσεως<br>"
+            "Χριστὸς γεννᾶται, δοξάσατε.<br>"
+            "Τῷ πρὸ τῶν αἰώνων, ἐκ Πατρὸς γεννηθέντι.<br>"
+            "Ῥάβδος ἐκ τῆς ῥίζης Ἰεσσαί.<br>"
+            "Θεὸς ὢν εἰρήνης, Πατὴρ οἰκτιρμῶν.<br>"
+            "Σπλάγχνων Ἰωνᾶν, ἔμβρυον ἀπήμεσεν.<br>"
+            "Οἱ Παῖδες εὐσεβείᾳ συντραφέντες.<br>"
+            "Θαύματος ὑπερφυοῦς ἡ δροσοβόλος.<br>"
+            "Τὴν Θεοτόκον καὶ Μητέρα τοῦ Φωτός, ἐν ὕμνοις τιμῶντες μεγαλύνωμεν.<br>"
+            "Κατόπιν ψάλλεται ἡ θ΄ Ωδή των καταβασιών"
+        )
+        result = enrich_service_html(
+            date(2026, 11, 22),
+            "orthros",
+            source,
+            verified_digital_scores=set(score_ids),
+        )
+
+        self.assertEqual(result.attachment_count, len(score_ids))
+        positions = [
+            result.html.index(f'data-music-piece="{score_id}"') for score_id in score_ids
+        ]
+        self.assertEqual(positions, sorted(positions))
+        self.assertLess(
+            max(positions),
+            result.html.index("Τὴν Θεοτόκον καὶ Μητέρα τοῦ Φωτός"),
+        )
 
     def test_sunday_before_christmas_digital_katavasies_use_the_first_eirmos_in_ode_order(self):
         score_ids = [
