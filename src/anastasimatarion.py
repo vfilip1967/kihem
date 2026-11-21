@@ -2482,6 +2482,32 @@ _LITURGY_DIGITAL_DRAFTS: Final[
             (6,),
         ),
     ),
+    # Plagal fourth tone (21/11/2026 package): only the three pieces the
+    # owner asked for (Kyrie-Paraschou/Patera/Axion-dikaion/Se-ymnoumen are
+    # not transcribed yet for this tone).
+    8: (
+        (
+            "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες",
+            "papline-cher-t8-lampadarios-private-draft",
+            "Χερουβικὸν · ἦχος πλ. δ΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+            None,
+            (),
+        ),
+        (
+            _LITOURGIA_AXION_ESTIN,
+            "papline-lit8-axion-estin-private-draft",
+            "Ἄξιόν ἐστιν · ἦχος πλ. δ΄, τὸ συνειθισμένον (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+            None,
+            (),
+        ),
+        (
+            "Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν",
+            "papline-koin-t8-karakasis-private-draft",
+            "Κοινωνικὸν Κυριακῆς · Αἰνεῖτε τὸν Κύριον · ἦχος πλ. δ΄ · Γεωργίου Καρακάση (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+            "Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν",
+            (6,),
+        ),
+    ),
 }
 PILOT_RULES += tuple(
     AttachmentRule(
