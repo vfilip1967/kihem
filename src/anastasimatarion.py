@@ -1025,6 +1025,11 @@ _KATAVASIA_WHOLE_SETS: Final[dict[str, tuple[str, str]]] = {
         "Καταβασίες ᾠδῶν α΄–θ΄ · Ἀνοίξω τὸ στόμα μου · Εἰσόδια Θεοτόκου (προεόρτια) · ἦχος δ΄ · "
         "Ἰωάννου Πρωτοψάλτου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
     ),
+    "eis": (
+        "papline-kat-eis-s-all-private-draft",
+        "Καταβασίες ᾠδῶν α΄, γ΄–η΄ · Χριστὸς γεννᾶται, δοξάσατε · ἦχος α΄ · "
+        "Ἰωάννου Πρωτοψάλτου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+    ),
 }
 
 
@@ -1288,6 +1293,27 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         required_text=("Στιχηρὰ Ἀναστάσιμα",),
         insert_before=True,
         digital_title="Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος βαρύς · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+    ),
+    # Same source, plagal fourth tone (21/11/2026 package).
+    AttachmentRule(
+        "orthros",
+        "Σοὶ πρέπει ὕμνος τῶ Θεῷ.",
+        "papline-ephesios-pl4ain-01-pasa-pnoi-private-draft",
+        match_number=2,
+        weekly_tone=8,
+        weekdays=(6,),
+        required_text=("Στιχηρὰ Ἀναστάσιμα",),
+        digital_title="Πᾶσα πνοή · ἦχος πλ. δ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+    ),
+    AttachmentRule(
+        "orthros",
+        "ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ",
+        "papline-ephesios-pl4ain-stich-all-private-draft",
+        weekly_tone=8,
+        weekdays=(6,),
+        required_text=("Στιχηρὰ Ἀναστάσιμα",),
+        insert_before=True,
+        digital_title="Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος πλ. δ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
     ),
     AttachmentRule(
         "orthros",

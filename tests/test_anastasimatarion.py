@@ -1140,15 +1140,9 @@ class AnastasimatarionTests(unittest.TestCase):
         # («Χριστὸς γεννᾶται, δοξάσατε») on every day up to (but not
         # including) the Sunday before Christmas, which has its own set
         # (see test_sunday_before_christmas_digital_katavasies_use_the_first_eirmos_in_ode_order).
-        score_ids = [
-            "papline-kat-eis-s-1-private-draft",
-            "papline-kat-eis-s-3-private-draft",
-            "papline-kat-eis-s-4-private-draft",
-            "papline-kat-eis-s-5-private-draft",
-            "papline-kat-eis-s-6-private-draft",
-            "papline-kat-eis-s-7-private-draft",
-            "papline-kat-eis-s-8-private-draft",
-        ]
+        # Owner, 21/11/2026: the katavasies all together, one player, not one per ode
+        # (same policy as the eisp set, test_short_theotokos_digital_katavasies_join_the_scan_in_ode_order).
+        score_ids = ["papline-kat-eis-s-all-private-draft"]
         source = (
             "Καταβασίες Καταβασίες τῆς Χριστοῦ Γεννήσεως<br>"
             "Χριστὸς γεννᾶται, δοξάσατε.<br>"
@@ -1168,15 +1162,13 @@ class AnastasimatarionTests(unittest.TestCase):
             verified_digital_scores=set(score_ids),
         )
 
-        self.assertEqual(result.attachment_count, len(score_ids))
-        positions = [
-            result.html.index(f'data-music-piece="{score_id}"') for score_id in score_ids
-        ]
-        self.assertEqual(positions, sorted(positions))
-        self.assertLess(
-            max(positions),
-            result.html.index("Τὴν Θεοτόκον καὶ Μητέρα τοῦ Φωτός"),
-        )
+        self.assertEqual(result.attachment_count, 1)
+        for score_id in score_ids:
+            self.assertEqual(result.html.count(f'data-music-piece="{score_id}"'), 1)
+            self.assertLess(
+                result.html.index(f'data-music-piece="{score_id}"'),
+                result.html.index("Τὴν Θεοτόκον καὶ Μητέρα τοῦ Φωτός"),
+            )
 
     def test_sunday_before_christmas_digital_katavasies_use_the_first_eirmos_in_ode_order(self):
         score_ids = [
