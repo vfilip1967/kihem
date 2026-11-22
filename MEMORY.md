@@ -940,6 +940,13 @@ This file records only durable implementation decisions.
 - Ison filename formula: `note base + register + semitone × 6`. Note buttons
   start looping playback; only the icon-only `Ⅱ` control stops it. The visible
   adjustment steps are −1/+1 and −6/+6.
+- Numbered MP3 playback fixes (2026-11-22): `144.mp3` decodes to bit-identical
+  PCM to `72.mp3` (the high Κε file is a copy of the low one), so
+  `ISON_OCTAVE_UP` makes the player pitch only 144 up one octave
+  (`preservesPitch = false; playbackRate = 2`). `ISON_GAINS` levels the
+  unnormalised drones (−13.0…−14.1 dBFS RMS) to about −13.5 dBFS on top of the
+  slider, in both the manual player and the score page (including the Web Audio
+  route). Both are passed to the templates from `src/app.py`; media unchanged.
 - Digital-score ison marks (2026-11-07): the public score page exposes the
   private `.byzx` `ison` marks only as `[[element index, "Ison.X"], …]` via
   `DigitalScoreCatalog.ison_marks`; the index is the zero-based

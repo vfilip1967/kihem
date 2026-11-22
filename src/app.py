@@ -21,7 +21,14 @@ from src.composer import ServiceComposer
 from src.digital_scores import DigitalScoreCatalog, DigitalScoreReviewStore
 from src.liturgical_calendar import LiturgicalCalendar
 from src.melodos import MELODOS_HOME, MelodosClient, MelodosError
-from src.isokratis import ISON_MARK_NUMBERS, ISON_NOTES, MODE_LABELS, IsokratisLibrary
+from src.isokratis import (
+    ISON_GAINS,
+    ISON_MARK_NUMBERS,
+    ISON_NOTES,
+    ISON_OCTAVE_UP,
+    MODE_LABELS,
+    IsokratisLibrary,
+)
 from src.music_labels import short_music_label
 from src.scripture_interpretations import ScriptureInterpretationService, add_reading_bookmarks
 from src.typesafe_decisions import TypesafeDecisionService
@@ -355,6 +362,8 @@ def create_app(config: dict | None = None) -> Flask:
             melodos_url=MELODOS_HOME,
             ison_notes=ISON_NOTES,
             ison_numbers=sorted(media_library.ison_numbers),
+            ison_gains=ISON_GAINS,
+            ison_octave_up=sorted(ISON_OCTAVE_UP),
             # Kihem is reverse-proxied below /kihem/.  Keep media URLs
             # relative so the browser requests /kihem/isokratis/... rather
             # than the unrelated /isokratis/... at the domain root.
@@ -479,6 +488,8 @@ def create_app(config: dict | None = None) -> Flask:
                 ison_marks=ison_marks,
                 ison_auto=bool(auto_ison_marks) and not real_ison_marks,
                 ison_mark_numbers=ISON_MARK_NUMBERS,
+                ison_gains=ISON_GAINS,
+                ison_octave_up=sorted(ISON_OCTAVE_UP),
                 available_ison=sorted(media_library.ison_numbers),
                 ison_url_prefix=f"{base_url}/isokratis/ison/",
             ),

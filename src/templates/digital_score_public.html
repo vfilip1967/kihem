@@ -713,6 +713,8 @@
       const isonAuto = {{ ison_auto|tojson }};
       const isonNumbers = new Set({{ available_ison|tojson }});
       const isonMarkNumbers = {{ ison_mark_numbers|tojson }};
+      const isonGains = {{ ison_gains|tojson }};
+      const isonOctaveUp = new Set({{ ison_octave_up|tojson }});
       const isonUrlPrefix = {{ ison_url_prefix|tojson }};
       const isonUnisonMark = 'Ison.Unison';
       const isonStatus = document.getElementById('ison-mp3-status');
@@ -723,6 +725,7 @@
       isonAudio.preload = 'auto';
       let isonEnabled = false;
       try { isonEnabled = localStorage.getItem('kihem-ison-mp3') === 'on'; } catch (error) { /* storage unavailable */ }
+      let isonWantedNumber = null;
       let isonVolumeLevel = 0.7;
       try {
         const value = Number.parseInt(localStorage.getItem('kihem-ison-mp3-volume') || '', 10);
@@ -740,8 +743,17 @@
       let isonGain = null;
       let isonSource = null;
       const applyIsonVolume = () => {
-        try { isonAudio.volume = isonVolumeLevel; } catch (error) { /* ignored on iOS */ }
-        if (isonGain) isonGain.gain.value = isonVolumeLevel;
+        const gain = isonWantedNumber == null ? 1 : (isonGains[isonWantedNumber] ?? 1);
+        const level = Math.min(1, isonVolumeLevel * gain);
+        try { isonAudio.volume = level; } catch (error) { /* ignored on iOS */ }
+        if (isonGain) isonGain.gain.value = level;
+      };
+      // 144.mp3 is a copy of 72.mp3; pitch it up only for that number.
+      const applyIsonPitch = (number) => {
+        const up = isonOctaveUp.has(number);
+        if ('preservesPitch' in isonAudio) isonAudio.preservesPitch = !up;
+        else if ('mozPreservesPitch' in isonAudio) isonAudio.mozPreservesPitch = !up;
+        isonAudio.playbackRate = up ? 2 : 1;
       };
       const ensureIsonAudioRoute = () => {
         if (isonVolumeSupported) return;
@@ -786,7 +798,6 @@
           try { localStorage.setItem('kihem-ison-mp3-volume', isonVolume.value); } catch (error) { /* ignore */ }
         });
       }
-      let isonWantedNumber = null;
       let isonPlaying = false;
       let isonMissing = 0;
       let isonStatusText = '';
@@ -866,6 +877,9 @@
           isonWantedNumber = number;
           isonAudio.src = `${isonUrlPrefix}${number}.mp3`;
           isonAudio.load();
+          // load() resets playbackRate to the default, so set it afterwards.
+          applyIsonPitch(number);
+          applyIsonVolume();
           changed = true;
         }
         isonShowStatus(`Ισοκράτης mp3: ${name.replace('Ison.', '')} · ${number}.mp3${isonAuto ? ' · αυτόματη προεπιλογή, όχι από το PDF' : ''}`);

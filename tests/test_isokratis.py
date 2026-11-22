@@ -4,9 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from src.isokratis import (
+    ISON_GAINS,
     ISON_GENUS_VALUES,
     ISON_MARK_NUMBERS,
     ISON_NOTES,
+    ISON_OCTAVE_UP,
     MODE_DEFAULT_ISON,
     IsokratisLibrary,
     default_ison_for,
@@ -207,3 +209,23 @@ class IsonMarkMappingTests(unittest.TestCase):
             if number not in library.ison_numbers
         }
         self.assertEqual(missing, {})
+
+
+class IsonPlaybackLevelTests(unittest.TestCase):
+    def test_gains_cover_every_marked_drone(self):
+        self.assertTrue(set(ISON_MARK_NUMBERS.values()) <= ISON_GAINS.keys())
+        for number, gain in ISON_GAINS.items():
+            with self.subTest(number=number):
+                self.assertGreater(gain, 0.5)
+                self.assertLessEqual(gain, 1.2)
+
+    def test_loud_drones_attenuated_and_quiet_drone_boosted(self):
+        # Measured steady-state RMS: Πα and Δη loudest, Νη quietest.
+        self.assertLess(ISON_GAINS[102], 1)
+        self.assertLess(ISON_GAINS[60], 1)
+        self.assertGreater(ISON_GAINS[90], 1)
+
+    def test_only_the_duplicated_high_ke_file_is_pitched_up(self):
+        # 144.mp3 decodes to the same PCM as 72.mp3; only it needs the octave.
+        self.assertEqual(ISON_OCTAVE_UP, frozenset({ISON_MARK_NUMBERS["Ison.Ke"]}))
+        self.assertNotIn(ISON_MARK_NUMBERS["Ison.KeLow"], ISON_OCTAVE_UP)

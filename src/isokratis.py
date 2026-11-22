@@ -45,6 +45,32 @@ ISON_MARK_NUMBERS: dict[str, int] = {
 }
 ISON_UNISON = "Ison.Unison"
 
+# Steady-state RMS of the numbered drones spans about 1 dB: Πα (102) and Δη
+# (60) are the loudest, Νη (90) the quietest.  The legacy app had a single
+# global volume slider and no per-file normalisation, so the differences are
+# baked into the MP3s.  These gains level the set to about -13.5 dBFS without
+# touching the media (which lives outside Git).  Unlisted numbers play at
+# unity gain.
+ISON_GAINS: dict[int, float] = {
+    60: 0.949,
+    72: 0.992,
+    77: 1.015,
+    82: 1.015,
+    90: 1.065,
+    102: 0.948,
+    112: 0.959,
+    120: 0.980,
+    126: 0.993,
+    132: 0.995,
+    144: 0.992,
+}
+
+# 144.mp3 decodes to bit-identical PCM to 72.mp3: the high Κε recording was
+# never made and the low Κε file was copied as a placeholder.  The player
+# pitches only these files up one octave at playback; the rest of the set is
+# already one octave below the Neanes synth.
+ISON_OCTAVE_UP: frozenset[int] = frozenset({144})
+
 # Chosen default ison for a score that carries no ison marks.  This is an
 # editorial default, not a rule encoded by Neanes (which has no mode->ison
 # table).  The main note of each mode is consistent in the sources summarised

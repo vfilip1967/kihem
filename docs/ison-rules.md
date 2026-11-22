@@ -6,6 +6,12 @@ Status: working defaults, **not psaltis-verified**. Recorded 2026-11-07.
 1. **Marks in the PDF** (24 catalogue scores): the small blue ison letters of the papline PDFs are converted to `ison: "Ison.X"` events of the `.byzx`. They always win. Neanes plays them with its own synth; the public page also offers «Ίσον mp3» (numbered mp3 loops, `src/isokratis.py ISON_MARK_NUMBERS`).
 2. **Automatic default** for scores without marks (315): `DigitalScoreCatalog.auto_ison_marks` in `src/digital_scores.py`, using `default_ison_for` in `src/isokratis.py` and the genus table `src/data/ison_genus.json`.
 
+## Numbered MP3 drones
+The filename formula is `base + register + semitone × 6` (Byzantine moria), inherited unchanged from the legacy `oldapp/isokratis_new.aia` app. Two source-media defects are corrected at playback time, without touching the files (which live outside Git):
+
+- `144.mp3` (high Κε) decodes to bit-identical PCM to `72.mp3` (low Κε) — the high recording was never made and the low one was copied as a placeholder. `ISON_OCTAVE_UP` makes the player set `preservesPitch = false; playbackRate = 2` for that number only, restoring the missing octave (53.98 → ~108 Hz). The rest of the set remains one octave below the Neanes synth.
+- The drones were not loudness-normalised (steady-state RMS from −13.0 dBFS for Πα/Δη to −14.1 dBFS for Νη). `ISON_GAINS` levels them to about −13.5 dBFS; the slider gain is applied on top, in both the manual player and the score page (including the Web Audio route used on iOS).
+
 ## Neanes itself
 Neanes has no mode→ison table and no melody-following rule: an ison applies from the note that carries it until the next mark; before the first mark there is none; `Ison.Unison` makes the drone double the melody (the mp3 mode keeps silent there).
 

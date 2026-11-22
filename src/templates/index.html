@@ -44,7 +44,9 @@
 
     <section class="isokratis-panel" data-isokratis aria-labelledby="isokratis-heading"
       data-ison-url-template="{{ ison_url_template }}"
-      data-available-ison='{{ ison_numbers|tojson }}'>
+      data-available-ison='{{ ison_numbers|tojson }}'
+      data-ison-gains='{{ ison_gains|tojson }}'
+      data-ison-octave-up='{{ ison_octave_up|tojson }}'>
       <div class="isokratis-heading">
         <div>
           <p class="step">Ισοκράτης</p>
@@ -386,6 +388,8 @@
       isonAudio.loop = true;
       isonAudio.volume = 0.8;
       const available = new Set(JSON.parse(panel.dataset.availableIson || '[]'));
+      const gains = JSON.parse(panel.dataset.isonGains || '{}');
+      const octaveUp = new Set(JSON.parse(panel.dataset.isonOctaveUp || '[]'));
       const noteButtons = [...panel.querySelectorAll('[data-ison-note]')];
       const status = panel.querySelector('[data-ison-status]');
       const registerOutput = panel.querySelector('[data-register-value]');
@@ -395,10 +399,23 @@
       let label = '';
       let register = 0;
       let semitone = 0;
+      let baseVolume = Number(volumeInput.value) / 100;
 
       const number = () => base === null ? null : base + register + (semitone * 6);
       const filename = () => number() === null ? null : `${number()}.mp3`;
       const isPlaying = () => !isonAudio.paused;
+      // Per-file level so the drones sound even despite unequal source RMS.
+      const applyIsonLevel = (current) => {
+        const gain = current === null ? 1 : (gains[current] ?? 1);
+        isonAudio.volume = Math.min(1, baseVolume * gain);
+      };
+      // 144.mp3 is a copy of 72.mp3; pitch it up only for that number.
+      const applyIsonPitch = (current) => {
+        const up = current !== null && octaveUp.has(current);
+        if ('preservesPitch' in isonAudio) isonAudio.preservesPitch = !up;
+        else if ('mozPreservesPitch' in isonAudio) isonAudio.mozPreservesPitch = !up;
+        isonAudio.playbackRate = up ? 2 : 1;
+      };
       const showStatus = (message) => { status.textContent = message; };
       const update = () => {
         registerOutput.textContent = register > 0 ? `+${register}` : register;
@@ -425,6 +442,9 @@
         if (isonAudio.src !== new URL(source, window.location.href).href) {
           isonAudio.src = source;
         }
+        const current = number();
+        applyIsonPitch(current);
+        applyIsonLevel(current);
         isonAudio.play().then(() => {
           showStatus(`${label} · ${filename()} · διάστημα ${register} · ημιτόνιο ${semitone}`);
         }).catch(() => showStatus('Ο browser χρειάζεται πάτημα στο κουμπί Έναρξη για τον ήχο.'));
@@ -461,9 +481,13 @@
       panel.querySelector('[data-semitone-natural]').addEventListener('click', () => {
         semitone = 0; refreshPlayingIson();
       });
-      volumeInput.addEventListener('input', () => { isonAudio.volume = Number(volumeInput.value) / 100; });
+      volumeInput.addEventListener('input', () => {
+        baseVolume = Number(volumeInput.value) / 100;
+        applyIsonLevel(number());
+      });
       panel.querySelector('[data-ison-stop]').addEventListener('click', stopIson);
       update();
+      applyIsonLevel(null);
 
       const prosomiaGroup = panel.querySelector('[data-prosomia-group]');
       if (!prosomiaGroup) return;
