@@ -291,7 +291,7 @@ _NUMBERED_FILE = re.compile(r"^(\d+)\.mp3$", re.IGNORECASE)
 _PROSOMIA_CATALOG: tuple[tuple[str, str, str], ...] = (
     ("1", "Οὐρανίων ταγμάτων", "1-ouraniwn.mp3"),
     ("1", "Τοῦ λίθου σφραγισθέντος", "1-lithos.mp3"),
-    ("1", "Πανεύθυμοι μάρτυρες", "1-paneythymoi.mp3"),
+    ("1", "Πανεύφημοι μάρτυρες", "1-paneythymoi.mp3"),
     ("1", "Ὢ παραδόξου", "1-w-paradoksou.mp3"),
     ("1", "Τὸν τάφον σου Σωτήρ", "1-tafon-sou-swtir.mp3"),
     ("2", "Γυναίκες ἀκουτίσθητε", "2-γυναίκες-ακουτίσθητε-s.mp3"),
