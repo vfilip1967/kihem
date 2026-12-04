@@ -1126,6 +1126,16 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         "πρὸς ζωογονίαν.",
         "tone4-anavathmoi-first-antiphon",
         required_text=("Ἀναβαθμοί τὸ α΄ Ἀντίφωνον τοῦ δ΄ Ἤχου",),
+        # The digital setting of the same antiphon (Papadopoulos, pp. 115-116)
+        # replaces the 1905 scan whenever the catalogue score is available.
+        replaced_by_digital_score="papline-t4-anavathmoi-first-antiphon-private-draft",
+    ),
+    AttachmentRule(
+        "orthros",
+        "πρὸς ζωογονίαν.",
+        "papline-t4-anavathmoi-first-antiphon-private-draft",
+        required_text=("Ἀναβαθμοί τὸ α΄ Ἀντίφωνον τοῦ δ΄ Ἤχου",),
+        digital_title="Ἀναβαθμοί · α΄ Ἀντίφωνον δ΄ ἤχου · Ἐκ νεότητός μου (ψηφιακή)",
     ),
     AttachmentRule(
         "orthros",

@@ -1017,6 +1017,33 @@ class AnastasimatarionTests(unittest.TestCase):
         self.assertLess(result.html.index("ζωογονίαν"), result.html.index("tone4-anavathmoi-first-antiphon"))
         self.assertLess(result.html.index("tone4-anavathmoi-first-antiphon"), result.html.index("Προκείμενον"))
 
+    def test_tone_fourth_first_antiphon_prefers_the_digital_score(self):
+        source = (
+            "Ἀναβαθμοί τὸ α΄ Ἀντίφωνον τοῦ δ΄ Ἤχου<br>"
+            "Ἐκ νεότητός μου πολλὰ πολεμεῖ με πάθη.<br>"
+            "Οἱ μισοῦντες Σιών, αἰσχύνθητε ἀπὸ τοῦ Κυρίου.<br>"
+            "Ἁγίῳ Πνεύματι, ἀναβλύζει τὰ τῆς χάριτος ῥεῖθρα, "
+            "ἀρδεύοντα ἅπασαν τὴν κτίσιν, πρὸς ζωογονίαν.<br>"
+            "Προκείμενον Ἦχος δ΄"
+        )
+        score_id = "papline-t4-anavathmoi-first-antiphon-private-draft"
+        result = enrich_service_html(
+            date(2026, 9, 8),
+            "orthros",
+            source,
+            verified_digital_scores={score_id},
+            unreviewed_digital_scores={score_id},
+        )
+
+        self.assertEqual(result.attachment_count, 1)
+        self.assertNotIn('data-music-piece="tone4-anavathmoi-first-antiphon"', result.html)
+        self.assertIn(f'data-music-piece="{score_id}"', result.html)
+        self.assertIn("Ἀναβαθμοί · α΄ Ἀντίφωνον δ΄ ἤχου · Ἐκ νεότητός μου (ψηφιακή)", result.html)
+        self.assertIn("αυτόματη μεταγραφή, δεν έχει ελεγχθεί από ψάλτη", result.html)
+        self.assertIn(f"digital-scores/{score_id}/", result.html)
+        self.assertLess(result.html.index("ζωογονίαν"), result.html.index(score_id))
+        self.assertLess(result.html.index(score_id), result.html.index("Προκείμενον"))
+
     def test_psalm_50_uses_the_pandekti_after_its_final_verse(self):
         source = (
             "Οι Χοροί, ψάλλουν σε ήχο β΄ τον Ν΄ Ψαλμόν, κατ’ αντιφωνίαν<br>"

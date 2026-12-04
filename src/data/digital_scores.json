@@ -6854,6 +6854,23 @@
         "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-9.png",
         "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-10.png"
       ]
+    },
+    {
+      "id": "papline-t4-anavathmoi-first-antiphon-private-draft",
+      "title": "Ἀναβαθμοί · α΄ Ἀντίφωνον δ΄ ἤχου · Ἐκ νεότητός μου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Ἐκ νεότητός μου πολλὰ πολεμεῖ με πάθη",
+      "tone_label": "Ἦχος δ΄ · Βου · διατονικός",
+      "source_description": "Ἀναβαθμοί · α΄ Ἀντίφωνον δ΄ ἤχου «Ἐκ νεότητός μου» ἀπὸ τὸ «Ὄρθρος» τοῦ Δημήτρη Παπαδόπουλου, Ἦχος δ΄, σσ. 115–116 τοῦ PDF (PDF σσ. 117–118). Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "Παπαδόπουλος Δημήτρης, Ὄρθρος, Ἦχος δ΄, Οἱ Ἀναβαθμοί, Ἀντίφωνον Α΄ «Ἐκ νεότητός μου», ἔντυπες σσ. 115–116 (PDF σσ. 117–118).",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 149 στοιχείων με 9 ενδιάμεσες μαρτυρίες· όλες ταιριάζουν με την πηγή. Έλεγχος οκτάβας OK: εύρος -1..+6, χωρίς ύποπτα άλματα. Δεν μετατράπηκαν: 18 διαστολές (γραμμές μέτρου), 1 σύμβολο F020, 1 φθορά (Zygos_Top). Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε την εμφάνιση ως πρόχειρης αυτόματης μεταγραφής, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-t4-anavathmoi-first-antiphon.byzx",
+      "source_scan_filenames": [
+        "papline-t4-anavathmoi-first-antiphon-source-1.png",
+        "papline-t4-anavathmoi-first-antiphon-source-2.png"
+      ]
     }
   ]
 }
