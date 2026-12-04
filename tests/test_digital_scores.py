@@ -306,6 +306,10 @@ class DigitalScoreCatalogTests(unittest.TestCase):
             # (Neanes «Thi»), so the fixed ison is Δι, never a low Δη.
             ("papline-dox-6-lambadarios-private-draft", "Ἦχος πλ. β΄ · Δι · μαλακός χρωματικός", "Ison.Thi"),
             ("papline-lit-eie-to-onoma-private-draft", "Ἦχος δ΄ · Δι · διατονικός", "Ison.Thi"),
+            # Sunday tone 2 (6/12/2026), Dositheos Katounakiotis: both the
+            # Cheroubikon and the Koinonikon are soft chromatic on Δι.
+            ("papline-cher-t2-dositheos-private-draft", "Ἦχος β΄ · Δι · μαλακός χρωματικός", "Ison.Thi"),
+            ("papline-koin-t2-dositheos-private-draft", "Ἦχος β΄ · Δι · μαλακός χρωματικός", "Ison.Thi"),
             ("not-in-genus", "Ἦχος πλ. δ΄", "Ison.Ni"),
         )
         self.write_catalog([self.score(id=score_id, tone_label=label) for score_id, label, _ in cases])

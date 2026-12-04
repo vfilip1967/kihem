@@ -1701,6 +1701,33 @@ class AnastasimatarionTests(unittest.TestCase):
             result.html,
         )
 
+    def test_sunday_liturgy_second_tone_prefers_the_digital_cheroubikon_and_koinonikon(self):
+        # 6/12/2026: Melodos appoints tone β΄.  The digital settings of
+        # Dositheos replace the scanned tone-2 Cheroubikon and Koinonikon at
+        # the same anchors (the Koinonikon only on Sunday).
+        source = (
+            "το Χερουβικό, τα Λειτουργικά και το Κοινωνικό σήμερα, ψάλλονται στον "
+            "κύριο ήχο της ημέρας, ήχο β΄.<br>"
+            "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες.<br>"
+            "Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν.<br>Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν"
+        )
+        cher = "papline-cher-t2-dositheos-private-draft"
+        koin = "papline-koin-t2-dositheos-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 6),
+            "litourgia",
+            source,
+            unreviewed_digital_scores={cher, koin},
+            verified_digital_scores={cher, koin},
+        )
+
+        self.assertIn(f'data-music-piece="{cher}"', result.html)
+        self.assertIn(f'data-music-piece="{koin}"', result.html)
+        self.assertNotIn('data-music-piece="litourgia-tone-2-cherouvikon"', result.html)
+        self.assertNotIn('data-music-piece="litourgia-tone-2-koinonikon"', result.html)
+        self.assertEqual(result.html.count(f'data-music-piece="{cher}"'), 1)
+        self.assertEqual(result.html.count(f'data-music-piece="{koin}"'), 1)
+
     def test_litourgia_opening_kyrie_is_first_bookmark_and_is_tone_independent(self):
         opening = (
             "Εὐλογημένη ἡ βασιλεία τοῦ Πατρὸς καὶ τοῦ Υἱοῦ καὶ τοῦ Ἁγίου Πνεύματος.<br>"
