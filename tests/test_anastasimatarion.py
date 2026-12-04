@@ -1885,6 +1885,36 @@ class AnastasimatarionTests(unittest.TestCase):
         self.assertNotIn('data-music-piece="tone6-great-doxology"', result.html)
         self.assertNotIn('data-music-piece="tone2-great-doxology"', result.html)
 
+    def test_plagal_second_digital_doxology_replaces_the_scan(self):
+        # 5/12/2026: Melodos names the pl. 2 setting.  The scan is anchored at
+        # «Σήμερον σωτηρία» and the digital score at «Παράτεινον», so the
+        # explicit replacement field keeps only one setting on the page.
+        source = (
+            "Ἦχος πλ β΄ <br>"
+            "Σύμφωνα με το άγραφο τυπικό, η δοξολογία σήμερα ψάλλεται στον ήχο του δοξαστικού.<br>"
+            "Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος πλ. β΄<br>"
+            "ΜΕΓΑΛΗ ΔΟΞΟΛΟΓΙΑ<br>"
+            "ἐν τῷ φωτί σου ὀψόμεθα φῶς.<br>"
+            "Παράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.<br>"
+            "Ἅγιος ὁ Θεός, Ἅγιος Ἰσχυρός, Ἅγιος Ἀθάνατος, ἐλέησον ἡμᾶς.<br>"
+            "Σήμερον σωτηρία τῷ κόσμῳ γέγονεν.<br>"
+        )
+        score_id = "papline-dox-6-lambadarios-private-draft"
+        without_digital = enrich_service_html(date(2026, 12, 5), "orthros", source)
+        self.assertIn('data-music-piece="tone6-great-doxology"', without_digital.html)
+        self.assertNotIn(score_id, without_digital.html)
+
+        result = enrich_service_html(
+            date(2026, 12, 5),
+            "orthros",
+            source,
+            unreviewed_digital_scores={score_id},
+            verified_digital_scores={score_id},
+        )
+        self.assertIn(f'data-music-piece="{score_id}"', result.html)
+        self.assertNotIn('data-music-piece="tone6-great-doxology"', result.html)
+        self.assertEqual(result.attachment_count, 1)
+
     def test_apostles_koinonikon_pl2_skips_the_identical_antiphon_verse(self):
         # 14/11/2026: the same verse is the Γ΄ Antiphon stichos; the Communion
         # hymn follows the Melodos instruction about the Koinonikon.

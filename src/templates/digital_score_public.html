@@ -94,7 +94,7 @@
           {% include "_neanes_speed.html" %}
           <button id="melody-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="true" title="Ηχητική ακρόαση των νοτών από το Neanes">Νότες: ON</button>
           <button id="ison-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="true" title="Ισοκράτημα του Neanes (synth)">Ίσον: ON</button>
-          <button id="ison-mp3-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="false"{% if not ison_marks %} disabled{% endif %} title="{% if not ison_marks %}Δεν υπάρχουν ενδείξεις ισοκράτη για αυτό το κομμάτι{% elif ison_auto %}Αυτόματη προεπιλογή ισοκράτη ανά ήχο· δεν προέρχεται από το PDF{% else %}Ισοκράτης από τα mp3 που ακολουθεί τις ενδείξεις της παρτιτούρας{% endif %}">Ίσον mp3: OFF</button>
+          <button id="ison-mp3-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="{% if ison_marks %}true{% else %}false{% endif %}"{% if not ison_marks %} disabled{% endif %} title="{% if not ison_marks %}Δεν υπάρχουν ενδείξεις ισοκράτη για αυτό το κομμάτι{% elif ison_auto %}Αυτόματη προεπιλογή ισοκράτη ανά ήχο· δεν προέρχεται από το PDF{% else %}Ισοκράτης από τα mp3 που ακολουθεί τις ενδείξεις της παρτιτούρας{% endif %}">Ίσον mp3: {% if ison_marks %}ON{% else %}OFF{% endif %}</button>
           {% if ison_marks %}
           <label id="ison-mp3-volume-label" class="ison-mp3-volume" hidden>🔊 <input id="ison-mp3-volume" type="range" min="0" max="100" value="70" aria-label="Ένταση ισοκράτη mp3"></label>
           <span id="ison-mp3-status" class="ison-mp3-status" role="status" hidden></span>
@@ -106,7 +106,9 @@
              its saved audio options only when it starts; the player is same-origin, so
              the choice is written to its storage before the iframe loads.  The mp3
              isokratis mode always mutes Neanes' own drone: its numbered MP3 carries
-             the ison instead. */
+             the ison instead.  The mp3 ison is ON by default (owner, 4/12/2026) and
+             only an explicit switch-off is remembered, so every score opens with the
+             drone. */
           (() => {
             const droneKey = 'kihem-ison-drone';
             const mp3Key = 'kihem-ison-mp3';
@@ -129,7 +131,7 @@
             try {
               off = localStorage.getItem(droneKey) === 'off';
               melody = localStorage.getItem(melodyKey) !== 'off';
-              {% if ison_marks %}mp3 = localStorage.getItem(mp3Key) === 'on';{% endif %}
+              {% if ison_marks %}mp3 = localStorage.getItem(mp3Key) !== 'off';{% endif %}
               const saved = JSON.parse(localStorage.getItem('audioOptionsDefault') || '{}') || {};
               // Neanes mutes a channel when its level is null (-∞ dB).  The synth
               // drone is silenced by the mp3 mode (the numbered mp3 carries the ison)
@@ -296,7 +298,7 @@
       const status = document.getElementById('neanes-load-status');
       const retry = document.getElementById('neanes-retry');
       const scoreUrl = {{ score_url|tojson }};
-      const filename = {{ (score.score_id + '.byzx')|tojson }};
+      const filename = {{ score_filename|tojson }};
       const neanesPath = new URL({{ neanes_url|tojson }}, window.location.origin).pathname;
       let isLoading = false;
       let isLoaded = false;
@@ -713,6 +715,7 @@
       const isonAuto = {{ ison_auto|tojson }};
       const isonNumbers = new Set({{ available_ison|tojson }});
       const isonMarkNumbers = {{ ison_mark_numbers|tojson }};
+      const isonLabels = {{ ison_labels|tojson }};
       const isonGains = {{ ison_gains|tojson }};
       const isonOctaveUp = new Set({{ ison_octave_up|tojson }});
       const isonUrlPrefix = {{ ison_url_prefix|tojson }};
@@ -724,7 +727,7 @@
       isonAudio.loop = true;
       isonAudio.preload = 'auto';
       let isonEnabled = false;
-      try { isonEnabled = localStorage.getItem('kihem-ison-mp3') === 'on'; } catch (error) { /* storage unavailable */ }
+      try { isonEnabled = localStorage.getItem('kihem-ison-mp3') !== 'off'; } catch (error) { /* storage unavailable: keep the default */ }
       let isonWantedNumber = null;
       let isonVolumeLevel = 0.7;
       try {
@@ -776,7 +779,29 @@
           isonAudioContext.resume().catch(() => {});
         }
       };
-      const isonGesture = () => { ensureIsonAudioRoute(); };
+      const isonGesture = (event) => {
+        ensureIsonAudioRoute();
+        if (!isonEnabled) return;
+        // A press on Neanes' ▶ is a real user gesture, so start the preloaded
+        // first drone at once instead of waiting for the 150 ms tick: a strict
+        // autoplay policy then still allows the mp3 ison that is now on by
+        // default.  Other gestures only unlock the Web Audio route.
+        const target = event && event.target;
+        const playButton = target && target.closest && target.closest('button[aria-label="Play audio"]');
+        if (!playButton) return;
+        if (isonWantedNumber == null && isonMarks.length) {
+          const firstPitch = isonMarks[0][1];
+          const firstNumber = isonMarkNumbers[firstPitch];
+          if (firstPitch !== isonUnisonMark && firstNumber != null && isonNumbers.has(firstNumber)) {
+            isonWantedNumber = firstNumber;
+            isonAudio.src = `${isonUrlPrefix}${firstNumber}.mp3`;
+            isonAudio.load();
+            applyIsonPitch(firstNumber);
+            applyIsonVolume();
+          }
+        }
+        isonStart();
+      };
       // Never create the media-element source before a user gesture: a
       // suspended AudioContext would mute the drone.  The Neanes ▶ lives in
       // the same-origin iframe, so its document gets the same listeners.
@@ -882,7 +907,7 @@
           applyIsonVolume();
           changed = true;
         }
-        isonShowStatus(`Ισοκράτης mp3: ${name.replace('Ison.', '')} · ${number}.mp3${isonAuto ? ' · αυτόματη προεπιλογή, όχι από το PDF' : ''}`);
+        isonShowStatus(`Ισοκράτης mp3: ${isonLabels[number] || name.replace('Ison.', '')} · ${number}.mp3${isonAuto ? ' · αυτόματη προεπιλογή, όχι από το PDF' : ''}`);
         if (document.hidden) { isonStop(); return; }
         if (!isonPlaying || changed) isonStart();
       };

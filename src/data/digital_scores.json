@@ -6251,6 +6251,26 @@
       ]
     },
     {
+      "id": "papline-dox-6-lambadarios-private-draft",
+      "title": "Μεγάλη Δοξολογία · ἦχος πλ. β΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Δόξα σοι τῷ δείξαντι τὸ φῶς",
+      "tone_label": "Ἦχος πλ. β΄ · Δι · μαλακός χρωματικός",
+      "source_description": "Μεγάλη Δοξολογία · ἦχος πλ. β΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) από τη συλλογή «Δοξολογίαι (συλλογή, papline.gr)» του papline.gr, σελ. 416–420 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Δοξολογίαι (συλλογή), ἦχος πλ. β΄, Πέτρου Λαμπαδαρίου, PDF σελ. 416–420.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 648 νευμάτων και 24 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass-with-warnings· 25 προειδοποιήσεις. Δεν μετατράπηκαν: 24 σύμβολα χωρίς βάση; 1 σύμβολα. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-dox-6-lambadarios.byzx",
+      "source_scan_filenames": [
+        "papline-dox-6-lambadarios-source-1.png",
+        "papline-dox-6-lambadarios-source-2.png",
+        "papline-dox-6-lambadarios-source-3.png",
+        "papline-dox-6-lambadarios-source-4.png",
+        "papline-dox-6-lambadarios-source-5.png"
+      ]
+    },
+    {
       "id": "papline-dox-7-lambadarios-private-draft",
       "title": "Μεγάλη Δοξολογία · ἦχος βαρύς · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
       "incipit": "Δόξα σοι τῷ δείξαντι τὸ φῶς",
@@ -6674,6 +6694,165 @@
       "source_scan_filenames": [
         "papline-koin-t8-karakasis-source-1.png",
         "papline-koin-t8-karakasis-source-2.png"
+      ]
+    },
+    {
+      "id": "papline-ephesios-t1ain-pasa-pnoi-private-draft",
+      "title": "Πᾶσα πνοὴ (Αἶνοι) · Ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον",
+      "tone_label": "Ἦχος α΄ · Πα · διατονικός",
+      "source_description": "Πᾶσα πνοὴ (Αἶνοι) · Ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) από τη συλλογή «Ἀναστασιματάριον Πέτρου Ἐφεσίου (papline.gr)» του papline.gr, σελ. 45–46 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Ἀναστασιματάριον Πέτρου Ἐφεσίου, Ἦχος α΄, Αἶνοι, PDF σελ. 45-46.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 116 νευμάτων και 6 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass-with-warnings· 1 προειδοποιήσεις. Δεν μετατράπηκαν: 1 σύμβολα. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-ephesios-t1ain-pasa-pnoi.byzx",
+      "source_scan_filenames": [
+        "papline-ephesios-t1ain-pasa-pnoi-source-1.png",
+        "papline-ephesios-t1ain-pasa-pnoi-source-2.png"
+      ]
+    },
+    {
+      "id": "papline-ephesios-t1ain-stich-all-private-draft",
+      "title": "Στιχηρὰ Ἀναστάσιμα τῶν Αἴνων · Ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Ὑμνοῦμεν σου Χριστὲ τὸ σωτήριον πάθος",
+      "tone_label": "Ἦχος α΄ · Πα · διατονικός",
+      "source_description": "Στιχηρὰ Ἀναστάσιμα τῶν Αἴνων · Ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) από τη συλλογή «Ἀναστασιματάριον Πέτρου Ἐφεσίου (papline.gr)» του papline.gr, σελ. 47–54 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Ἀναστασιματάριον Πέτρου Ἐφεσίου, Ἦχος α΄, Στιχηρὰ Ἀναστάσιμα τῶν Αἴνων (ὀκτὼ), PDF σελ. 47-54.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 797 νευμάτων και 38 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass-with-warnings· 1 προειδοποιήσεις. Δεν μετατράπηκαν: 1 σύμβολα. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-ephesios-t1ain-stich-all.byzx",
+      "source_scan_filenames": [
+        "papline-ephesios-t1ain-stich-all-source-1.png",
+        "papline-ephesios-t1ain-stich-all-source-2.png",
+        "papline-ephesios-t1ain-stich-all-source-3.png",
+        "papline-ephesios-t1ain-stich-all-source-4.png",
+        "papline-ephesios-t1ain-stich-all-source-5.png",
+        "papline-ephesios-t1ain-stich-all-source-6.png",
+        "papline-ephesios-t1ain-stich-all-source-7.png",
+        "papline-ephesios-t1ain-stich-all-source-8.png"
+      ]
+    },
+    {
+      "id": "papline-ephesios-eothinon-1-private-draft",
+      "title": "Ἑωθινὸν δοξαστικὸν α΄ · Ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Εἰς τὸ ὄρος τοῖς Μαθηταῖς",
+      "tone_label": "Ἦχος α΄ · Πα · διατονικός",
+      "source_description": "Ἑωθινὸν δοξαστικὸν α΄ · Ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) από τη συλλογή «Ἀναστασιματάριον Πέτρου Ἐφεσίου (papline.gr)» του papline.gr, σελ. 415–417 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Ἀναστασιματάριον Πέτρου Ἐφεσίου, Ἑωθινὸν δοξαστικὸν α΄, PDF σελ. 415-417.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 206 νευμάτων και 11 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass-with-warnings· 3 προειδοποιήσεις. Δεν μετατράπηκαν: 1 σύμβολα; 1 σύμβολα χωρίς βάση; 1 φθορές. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-ephesios-eothinon-1.byzx",
+      "source_scan_filenames": [
+        "papline-ephesios-eothinon-1-source-1.png",
+        "papline-ephesios-eothinon-1-source-2.png",
+        "papline-ephesios-eothinon-1-source-3.png"
+      ]
+    },
+    {
+      "id": "papline-dox-1-lambadarios-private-draft",
+      "title": "Μεγάλη Δοξολογία · Ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Δόξα σοι τῷ δείξαντι τὸ φῶς",
+      "tone_label": "Ἦχος α΄ · Πα · διατονικός",
+      "source_description": "Μεγάλη Δοξολογία · Ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) από τη συλλογή «Δοξολογίαι (συλλογή, papline.gr)» του papline.gr, σελ. 9–14 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Δοξολογίαι (συλλογή), Ἦχος α΄, Πέτρου Λαμπαδαρίου, PDF σελ. 9-14.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 623 νευμάτων και 32 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass-with-warnings· 2 προειδοποιήσεις. Δεν μετατράπηκαν: 2 σύμβολα. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-dox-1-lambadarios.byzx",
+      "source_scan_filenames": [
+        "papline-dox-1-lambadarios-source-1.png",
+        "papline-dox-1-lambadarios-source-2.png",
+        "papline-dox-1-lambadarios-source-3.png",
+        "papline-dox-1-lambadarios-source-4.png",
+        "papline-dox-1-lambadarios-source-5.png",
+        "papline-dox-1-lambadarios-source-6.png"
+      ]
+    },
+    {
+      "id": "papline-ephesios-eothinon-4-private-draft",
+      "title": "Ἑωθινὸν δοξαστικὸν δ΄ (Ὄρθρος ἦν βαθύς) · Ἦχος δ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Ὄρθρος ἦν βαθύς",
+      "tone_label": "Ἦχος δ΄ · Πα · διατονικός",
+      "source_description": "Ἑωθινὸν δοξαστικὸν δ΄ (Ὄρθρος ἦν βαθύς) · Ἦχος δ΄ · Πέτρου Ἐφεσίου (ψηφιακή) από τη συλλογή «Ἀναστασιματάριον Πέτρου Ἐφεσίου (papline.gr)» του papline.gr, σελ. 427–429 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Ἀναστασιματάριον Πέτρου Ἐφεσίου, Ἑωθινὸν δοξαστικὸν δ΄, PDF σελ. 427-429.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 251 νευμάτων και 14 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass· 0 προειδοποιήσεις. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-ephesios-eothinon-4.byzx",
+      "source_scan_filenames": [
+        "papline-ephesios-eothinon-4-source-1.png",
+        "papline-ephesios-eothinon-4-source-2.png",
+        "papline-ephesios-eothinon-4-source-3.png"
+      ]
+    },
+    {
+      "id": "papline-cher-t1-lambadarios-private-draft",
+      "title": "Χερουβικὸν · ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες",
+      "tone_label": "Ἦχος α΄ · Πα · διατονικός",
+      "source_description": "Χερουβικὸν · ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) από τη συλλογή «Χερουβικά (papline.gr)» του papline.gr, σελ. 7–9 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Χερουβικά, ἦχος α΄, Πέτρου Λαμπαδαρίου, PDF σελ. 7–9.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 405 νευμάτων και 15 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass· 0 προειδοποιήσεις. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-cher-t1-lambadarios.byzx",
+      "source_scan_filenames": [
+        "papline-cher-t1-lambadarios-source-1.png",
+        "papline-cher-t1-lambadarios-source-2.png",
+        "papline-cher-t1-lambadarios-source-3.png"
+      ]
+    },
+    {
+      "id": "papline-koin-t1-koinonikon-lambadarios-private-draft",
+      "title": "Κοινωνικὸν «Αἰνεῖτε» · ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν",
+      "tone_label": "Ἦχος α΄ · Πα · διατονικός",
+      "source_description": "Κοινωνικὸν «Αἰνεῖτε» · ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) από τη συλλογή «Κοινωνικὰ Κυριακῶν (papline.gr)» του papline.gr, σελ. 17–20 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Κοινωνικὰ Κυριακῶν, Αἰνεῖτε τὸν Κύριον, ἦχος α΄, Πέτρου Λαμπαδαρίου, PDF σελ. 17–20.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 597 νευμάτων και 26 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass-with-warnings· 1 προειδοποιήσεις. Δεν μετατράπηκαν: 1 φθορές. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-koin-t1-koinonikon-lambadarios.byzx",
+      "source_scan_filenames": [
+        "papline-koin-t1-koinonikon-lambadarios-source-1.png",
+        "papline-koin-t1-koinonikon-lambadarios-source-2.png",
+        "papline-koin-t1-koinonikon-lambadarios-source-3.png",
+        "papline-koin-t1-koinonikon-lambadarios-source-4.png"
+      ]
+    },
+    {
+      "id": "papline-ephesios-t1ain-pasa-pnoi-stichoi-private-draft",
+      "title": "Αἶνοι · Πασαπνοάρια και Στιχηρὰ με τους Στίχους · ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+      "incipit": "Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον",
+      "tone_label": "Ἦχος α΄ · Πα · διατονικός",
+      "source_description": "Αἶνοι · Πασαπνοάρια και Στιχηρὰ με τους Στίχους · ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) από τη συλλογή «Ἀναστασιματάριον Πέτρου Ἐφεσίου (papline.gr)» του papline.gr, σελ. 45–54 του PDF. Ο papline.gr επέτρεψε (email 13/10/2026) χρήση χωρίς εμπορικό σκοπό, με αναφορά της πηγής. Αυτόματη μετατροπή BZ → Neanes, χωρίς έλεγχο ψάλτη.",
+      "source_reference": "papline.gr, Ἀναστασιματάριον Πέτρου Ἐφεσίου, Ἦχος α΄, Ὄρθρος, Αἶνοι (Πασαπνοάρια, στίχοι, ὀκτὼ Στιχηρὰ Ἀναστάσιμα), PDF σελ. 45–54.",
+      "transcription_by": "Kihem · αυτόματη μετατροπή BZ → Neanes (πρόχειρο, χωρίς έλεγχο)",
+      "review_state": "needs_review",
+      "public_draft": true,
+      "notes": "Αυτόματη μεταγραφή 1165 νευμάτων και 55 ενδιάμεσων μαρτυριών· όλες ταιριάζουν με την πηγή. Κατάσταση: pass· 17 προειδοποιήσεις. Δεν μετατράπηκαν: 17 σύμβολα. Οι κρυφές παύσεις μετά τις μαρτυρίες είναι εκτίμηση. Δεν έχει επιβεβαιωθεί ψαλτικά· ο ιδιοκτήτης του Kihem επέτρεψε (25/10/2026) να εμφανίζεται στις ακολουθίες ως πρόχειρη αυτόματη μεταγραφή, με σχετική σήμανση. Χρήση χωρίς εμπορικό σκοπό.",
+      "byzx_filename": "papline-ephesios-t1ain-pasa-pnoi-stichoi.byzx",
+      "source_scan_filenames": [
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-1.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-2.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-3.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-4.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-5.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-6.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-7.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-8.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-9.png",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-source-10.png"
       ]
     }
   ]

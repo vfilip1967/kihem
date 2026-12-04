@@ -10,6 +10,8 @@ This file records only durable implementation decisions.
 - Orthros and Divine Liturgy are separate page loads. Their sticky toolbar
   keeps the date in both links, has fixed auto-scroll speed 1 with an
   icon-only pause/resume control, and keeps the compact Isokratis controls.
+  The prosomia desk has separate `Ⅱ` stop/reset and `↺` replay-from-start
+  buttons; replay restarts the selected recording even after it was stopped.
   Its top navigation is a single non-wrapping compact row; the music bookmark
   buttons are labelled «Αναγνώσεις» and «Μουσικά» and stay beside the
   pause/resume icon. «Αναγνώσεις» contains anchors for «1ος Απόστολος» and
@@ -102,6 +104,12 @@ This file records only durable implementation decisions.
   ἡ Τιμιωτέρα στον ίδιο ήχο…», parses its immediately following explicit
   label, and selects the matching verified score. It must never use a tone
   elsewhere in the document or guess when the local instruction is absent.
+- `AttachmentRule.replaced_by_digital_score` names the catalogue id of a
+  digital setting that must suppress a scanned rule matched at a different
+  anchor (for example the pl. 2 Great Doxology: the scan starts at «Σήμερον
+  σωτηρία», the digital score at «Παράτεινον»). `enrich_service_html` skips
+  the scan whenever that id is in `verified_digital_scores`; the two rules
+  must still share the same liturgical gates so no day loses its music.
 - Decision (2026-11-17, owner): both plagal-fourth Papagiannis Timiotera
   settings stay attached on Orthros — `papline-tim-pl4ga-private-draft`
   («ἐκ τοῦ Γα») and `papline-tim-pl4ni-private-draft` («ἐκ τοῦ Νη») — even
@@ -472,15 +480,15 @@ This file records only durable implementation decisions.
   A generic automatic Martyria on an otherwise empty staff starts at Pa and
   was prohibited for this pilot. It carries no lyrics. The `verified` status
   covers only this five-event technical formula, not a complete chant.
-- The private Neanes player must version the **browser-side filename** as
-  well as the authenticated `.byzx` URL. Neanes persists documents by
-  filename; reusing `<score-id>.byzx` can retain an earlier tab and display
-  its Pa martyria after the asset has changed. `digital_score_playback` now
-  passes `<score-id>-<asset-mtime-ns>.byzx`, so every installed revision is
-  opened as a new document. The bridge's Neanes worker must reopen the saved
-  file and assert the explicit Martyria's `auto=false`, note, root sign and
-  scale, so a serializer regression cannot silently turn the initial note
-  back into Pa.
+- Both the private and public Neanes players must version the **browser-side
+  filename** as well as the `.byzx` URL. Neanes persists documents by filename;
+  reusing `<score-id>.byzx` can retain an earlier tab and display stale notation
+  or playback after the asset has changed. `digital_score_playback` and
+  `digital_score_page` now pass `<score-id>-<asset-mtime-ns>.byzx`, so every
+  installed revision is opened as a new document. The bridge's Neanes worker must
+  reopen the saved file and assert the explicit Martyria's `auto=false`, note,
+  root sign and scale, so a serializer regression cannot silently turn the
+  initial note back into Pa.
 - For that pilot, the title, tone, complete text, neumes and timing have been
   visually checked against the Kihem *Anastasimatario Ioannou Protopsaltou*
   (1905), printed pp. 13–14. This is documented in
@@ -695,11 +703,13 @@ This file records only durable implementation decisions.
     (`bz_convert.py`, unconfirmed). Stavros `F027` is now a hidden pause (2026-10-28, see below). A hidden 1-time pause
     after each of the 56 martyria. Tempo (user 2026-10-21: 115 bpm; the verses
     «Αἰνεῖτε…» start very fast and slow down): papline's tempo signs are the
-    font `MKXronos2016` (not BZXronos): `F06C` = Neanes `Quicker` (208 bpm),
-    `F066` = `Quick` (168 bpm); each verse has Quicker then Quick, ends at a
-    martyria, where a hidden `Tempo` element (Moderate, bpm 115) returns to the
-    sticheron tempo; `playback_speed` stays 1. The bridge accepts
-    `elementType: 'Tempo'` events. Not yet attached to the Orthros.
+    font `MKXronos2016` (not BZXronos). **Mapping corrected 2026-11-25 from the
+    embedded glyph outlines:** `F06C` = Neanes `Quicker` (208 bpm), `F06B` =
+    `Quick` (168 bpm), `F066` = `Moderate` (115 bpm); `F064` is also Moderate.
+    The installed tone-4 draft predates this correction: it was generated with
+    `F066 = Quick` and `F06B = Moderate` and carries a hidden Moderate reset
+    after each martyria. It was not regenerated in the scoped tone-1 fix.
+    `playback_speed` stays 1. The bridge accepts `elementType: 'Tempo'` events.
   - Pasapnoaria (2026-10-21, user: they belong at the start, before the Ainoi):
     the Ainoi file now begins with Lambadarios' «Εἰς τοὺς Αἴνους · Πασαπνοάρια»
     (PDF p.302 lines 6–7, p.303 lines 0–6; the «Στιχολογία» sections that follow
@@ -732,7 +742,9 @@ This file records only durable implementation decisions.
     (α γ δ ε ς ζ η), each its own line; opening martyria Vou/Varys; ode δ needs an explicit Pa martyria (each
     ode is a separate piece, the source frames differ by one step); 36/36 martyria; fthoras dropped; the
     boxed short alternative endings and label-only duplicate lines are skipped. Neanes `lineBreak` means a
-    break AFTER the element. MKXronos F064 = Moderate (115), F066 = Quick (168), F06C = Quicker (208).
+    break AFTER the element. MKXronos mapping (corrected 2026-11-25): F064/F066 =
+    Moderate (115), F06B = Quick (168), F06C = Quicker (208). This older asset
+    predates the correction and was not regenerated in the scoped tone-1 fix.
     Unresolved: BZLoipa F050 (p.268 l.1) and F032 (p.269 l.9). Other Katavasia settings: Protopsaltis
     pp. 259–261, Kountiadis 262–265 and 271–275.
   - Neanes quirk (found 2026-10-21 from the user's report that the later
@@ -954,7 +966,12 @@ This file records only durable implementation decisions.
   `.notes.json` sidecar keys. `ISON_MARK_NUMBERS` in `isokratis.py` maps
   Pa 102, Ni 90, Zo 82, Vou 112, Ga 120, Thi 132, Ke 144, KeLow 72,
   ThiLow 60 at register/semitone 0; unknown names are ignored. The page shows
-  «Ίσον mp3: όχι/ναι» (`kihem-ison-mp3`) only when marks exist;
+  «Ίσον mp3: ναι/όχι» (`kihem-ison-mp3`) only when marks exist. The mp3 ison
+  is ON by default (owner, 4/12/2026): only an explicit `off` is remembered,
+  so every score opens with the drone. A press on Neanes' ▶ starts the first
+  mark's drone inside the user gesture (a separate preloaded `Audio`), which
+  keeps a strict autoplay policy from silencing it; the status line then names
+  the sounding note (`ISON_NUMBERS`, «Δι») rather than Neanes' `Ison.Thi`.
   ON forces Neanes' `volumeIson = null` before the iframe boots and a 150 ms
   watcher follows the last mark at or before `.audio-selected`. It follows
   Neanes' own rules: no drone before the first mark, a mark lasts until the
@@ -972,39 +989,53 @@ This file records only durable implementation decisions.
   `isokratis.default_ison_for` returns the editorial default from the mode
   plus the optional genus/start record in `src/data/ison_genus.json` (303
   entries, read by `digital_scores.load_ison_genus` / the cached
-  `ison_genus_table`; a missing file is `{}`). Modes 1/5 Pa and 3 Ga stay
-  fixed. Mode 4 now follows its opening note: Δι → Thi (real marks 57 %;
-  small sample of two pieces, mainly Lambadarios/Nikolaidis), Πα → Πα,
-  Βου → Vou (heirmologic theory, no data), any other opening → Vou. Modes
-  2/6: hard-chromatic Pa, soft-chromatic Thi; without a genus the old defaults
-  (2 Thi, 6 Pa) apply. Mode 7: enharmonic Ga, diatonic Zo (else Ga). Mode 8:
-  Ni, except a label «ἐκ τοῦ Γα» (accent/spacing/Latin Ga tolerant) or start
-  Ga → Ga. `mode_key_from_tone_label` parses the Greek `tone_label` (plagal
-  before plain; barys = 7). `DigitalScoreCatalog.auto_ison_marks` marks the
-  first note element with that default and splits at `Martyria` elements.
-  Only in modes 4 and 8 (`DI_RULE_MODES` in `isokratis.py`), and only when
-  the default is below Δι, it uses `Ison.Thi` for a segment whose median
-  written note (sidecar `physical`) is above Δι; a mode-4 Δι default makes
-  this a no-op. Mode 2 with the soft-chromatic genus uses a separate segment
-  rule: median up to Γα → Vou, above → Thi, with the first mark taken from
-  the first segment (real marks Vou 44 % / Thi 56 %; leave-one-piece-out
-  accuracy 0.87 vs 0.56 for the best constant). The hard-chromatic Pa default
-  never alternates, and modes 1, 3, 5, 6 and 7 keep the single mode/genus
-  default for the whole piece. Evidence (22 real-marked papline scores, 5109
-  notes; small sample, mainly Lambadarios/Nikolaidis): the above-Δι rule
-  raised agreement in mode 4 (0.15->0.44, 0.19->0.52) and πλ. δ΄
-  (0.17->0.22, 0.20->0.41) but lowered it in πλ. α΄ (0.83->0.61, 0.69->0.58)
-  and πλ. β΄ (0.66->0.51), where the real ison stays on Πα in high segments.
+  `ison_genus_table`; a missing file is `{}`; when the table has no entry the
+  unambiguous genus word of the label («διατονικός»/«εναρμόνιος») is used).
+  Modes 1/5 Pa and 3 Ga stay fixed. Mode 4 follows its opening note: Δι → Thi
+  (real marks 57 %), Πα → Πα, Βου → Vou (heirmologic theory, no data), any
+  other opening → Vou. Modes 2/6: hard-chromatic Pa, soft-chromatic Thi;
+  without a genus the old defaults (2 Thi, 6 Pa) apply. Mode 7: Zo by default
+  (every real-marked barys is diatonic), Ga only when the genus is
+  enharmonic. Mode 8: Ni, except a label «ἐκ τοῦ Γα» (accent/spacing/Latin Ga
+  tolerant) or start Ga → Ga. `mode_key_from_tone_label` parses the Greek
+  `tone_label` (plagal before plain; barys = 7).
+  `DigitalScoreCatalog.auto_ison_marks` marks the first note element with
+  that default and splits at `Martyria` elements. Only in modes 4 and 8
+  (`DI_RULE_MODES` in `isokratis.py`), and only when the default is below Δι,
+  it uses `Ison.Thi` for a segment whose median written note (sidecar
+  `physical`) is above the mode threshold (`_DI_RULE_THRESHOLDS`: Δι for
+  mode 4, Πα for πλ. δ΄); a mode-4 Δι default makes this a no-op. Mode 2 with
+  the soft-chromatic genus uses a separate segment rule: median up to Δι →
+  Vou, above → Thi, with the first mark taken from the first segment. The
+  hard-chromatic Pa default never alternates, and modes 1, 3, 5, 6 and 7 keep
+  the single mode/genus default for the whole piece. Evidence (38 unique
+  real-marked papline scores, 7469 notes, 440 marks, mainly
+  Lambadarios/Nikolaidis/Karakasis; note-weighted, marks deduplicated by
+  musical content): overall agreement rose 0.487 -> 0.607 with the label
+  genus, barys Zo, πλ. δ΄ Πα threshold and soft-β΄ Δι threshold; πλ. δ΄
+  0.33 -> 0.48, βαρύς 0.00 -> 0.51. Only 36/440 marks fall on the first note
+  after a Martyria, so the segment split is an approximation; «ison = martyria
+  note» (0.12-0.43) and «ison = most frequent melody note» (0.09-0.31) were
+  rejected.
   Real marks always win; a missing sidecar yields only the single default
   mark and never raises. The page keeps the short control «Ίσον mp3: ναι/όχι»
-  and the tooltip says the drone is an automatic default, not from the PDF.
+  (ON by default; only an explicit off is stored) and the tooltip says the
+  drone is an automatic default, not from the PDF.
+  `digital_scores/check_auto_ison.py` reports, before publishing, the mode,
+  the genus used and its source, the default and the marks (with element
+  positions) for one draft `.byzx` (`--tone-label`, optional `--genus` /
+  `--start` overrides), one catalogue score (`--score-id`) or every unmarked
+  score. It only reads files: the automatic marks are never written into a
+  `.byzx`, because they are playback defaults and would corrupt the
+  real-mark statistics and the «αυτόματη προεπιλογή» label.
 - The public player keeps speed, Neanes ison and mp3 ison on one compact
   flex row (`.player-controls`, wrapping only on narrow screens); the mp3
   volume slider uses a 🔊 label and is shown only in mp3 mode, and
   `#ison-mp3-status` stays as a small line below the row.
 - Selecting a prosomia mode starts its first curated recording immediately;
-  selecting a different MP3 also starts it immediately. Only the icon-only
-  `Ⅱ` stop control remains. The fixed `isokratis.py` catalog follows the VLC
+  selecting a different MP3 also starts it immediately. The icon-only `Ⅱ`
+  stops/resets it and `↺` restarts the selected recording from zero, even after
+  it was stopped. The fixed `isokratis.py` catalog follows the VLC
   playlist order and excludes historical numbered trials and duplicates without
   deleting source media. On mobile, the fixed audio controls use no more than three
   compact rows, and the mode/MP3 selectors have constrained widths.
@@ -1069,3 +1100,17 @@ This file records only durable implementation decisions.
   `papline-trisagion-klasika-tone2-private-draft` (slow «κλασικά», pp. 23–24, 12/12). Rules: any day, `match_number=3`,
   `following_text="Δύναμις"`; they replace the tone-4 Pandekti scan. Unattached flats (BZ F025) are skipped. A first pl.1
   attempt (Ioannidis) was removed. In this PDF the heading line («Ἦχος Δι» + martyria) counts as a line: skip it.
+
+- 2026-11-23 (user: focus on next Sunday 29/11/2026, transcribe Ainoi, Doxastikon, Great Doxology in the week's tone α and integrate them into that Orthros). Transcription in `/root/anast-work` (all 13 pieces martyria- and octave-verified, 139/139 martyria, no ison glyphs; result `tasks/t1-orthros.result.json`, manifest `pieces-t1-orthros.json`):
+  - `papline-ephesios-t1ain-pasa-pnoi-private-draft` (Pasapnoaria of the Ainoi, Ephesios pp.45–46, Pa/Alpha, 6/6; 1 ignored F020).
+  - `papline-ephesios-t1ain-stich-all-private-draft` (eight resurrectional Ainoi stichera, pp.47–54, Pa/Alpha, 38/38, concatenated from individually verified `t1ain-02..09` like `pl4ain-stich-all`).
+  - `papline-ephesios-eothinon-1-private-draft` (Eothinon α΄ «Εἰς τὸ ὄρος τοῖς Μαθηταῖς», pp.415–417, Pa/Alpha, 11/11; dropped one printed `DiatonicKe_Bottom` fthora at p416/l6, without the drop the following printed martyria failed 10/11; warnings F020/F05C).
+  - `papline-ephesios-eothinon-4-private-draft` (Eothinon δ΄ «Ὄρθρος ἦν βαθύς», pp.427–429, Pa/Delta, 14/14, clean pass). **Liturgical conflict:** 29/11/2026 has week tone α΄ and Doxology selector «Ἦχος α΄», but Melodos appoints «ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ Δ΄» — the Eothinon cycle is independent of the week's tone, so both the requested tone-α΄ setting and the actually appointed δ΄ setting were transcribed; Δ΄ is attached to 29/11, α΄ is kept for Eothinon-A Sundays.
+  - `papline-dox-1-lambadarios-private-draft` (Great Doxology α΄, papline Doxologies pp.9–14, Pa/Alpha, 32/32; warnings F032/F0FA).
+  - All five installed as `needs_review`/`public_draft: true` (assets + source scans in `/var/lib/kihem/digital-scores`, catalogue now 375 scores) and attached in `src/anastasimatarion.py`: the Ainoi rules mirror the barys/pl.4 pattern (anchor «Σοὶ πρέπει ὕμνος τῶ Θεῷ.» `match_number=2` + anchor «ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ» `insert_before`, both `weekly_tone=1`, `weekdays=(6,)`, `required_text` «Στιχηρὰ Ἀναστάσιμα»); the Eothinon rules are gated by Melodos' own heading «ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ Δ/Α», **not** by the calendar tone; «α΄» was added to the digital Lambadarios Doxology tuple. Verified render for 29/11/2026: all four target scores appear and replace the scans `tone1-ainoi`, `eothinon-4`, `tone1-great-doxology`; full unittest suite passes (243 tests, 1 skipped). Deployed to `/var/www/kihem` on 25/11/2026 after the user reported the scores missing from the public page.
+ - 2026-11-23 follow-up, Sunday **Liturgy** 29/11/2026 (user: transcribe the day's Ἄξιόν ἐστιν, Χερουβικόν, Κοινωνικόν): tone α΄ is appointed by Melodos' own sentence «ψάλλονται στον κύριο ήχο της ημέρας, ήχο α΄»; the Koinonikon is «Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν». Results `tasks/t1-liturgy.result.json`, manifest `pieces-t1-liturgy.json`, configs `cfg/cher-t1-lamb-full.json` / `cfg/koin-t1-lamb3.json`. Axion Estin was reused (`papline-lit1-axion-estin-private-draft`, Γρηγορίου Πρωτοψάλτου, leit.pdf pp.11–13, 356 νεύματα/17 μαρτυρίες, 5 warnings). **Cherubikon**: `papline-cher-t1-lambadarios-private-draft` (cher.pdf pp.7–9, Πέτρου Λαμπαδαρίου, 420 νεύματα, 15/15 martyria, octave OK range −3..+8, ison 0/31). An earlier «25/30 SoftChromaticThi_Top FAILED» conclusion was an artefact of concatenating several composers' sections across pp.7–12; isolate each composer — only the Lambadarios pp.7–9 setting passes, the other tone-α΄ settings fail (Fokaeos 20/22, Protopsaltes 0/9, Katounakiotou 18/19, Papagianni 0/17, Georgiadis 0/9). **Koinonikon**: `papline-koin-t1-koinonikon-lambadarios-private-draft` (koin-kyriakon-a4.pdf pp.17–20, Pa, 597 νεύματα, 26/26) — 1 recorded `GeneralFlat_Top` martyria-fthora warning (`drop_fthora_only` does NOT drop martyria fthoras in `gen_run.py`); octave verdict **REVIEW**, not OK: printed martyria Ke at −3→+4 (evt 44→474) and Thi at −4→+3 (evt 136→606), legitimate long-span octave transfers (largest median shift only 3 at a non-leap neume); ison 0/0. Record the REVIEW honestly. Rules added in `src/anastasimatarion.py`: Koinonikon entry in `_LITURGY_DIGITAL_DRAFTS[1]` (Sunday-only `weekdays=(6,)` + the «Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν» gate) and a Sunday Cherubikon `AttachmentRule` gated on `required_text_any=_TONE_REQUIREMENTS[1]` (so it fires on Melodos' own tone sentence, not the calendar-computed weekly tone). The literal «Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες» is used because `_CHERUBIKON_ANCHOR` is defined later in the file. Verified 29/11 Liturgy render shows all three digital pieces. Catalogue 375→377.
+ - 2026-11-23 follow-up, Sunday **Orthros Ainoi** (user: «οι αινοι δεν έχουν στίχους· βάλε τα πασσαπνοάρια πρώτα και τους στίχους πριν από κάθε Αίνο»; confirmed they belong **in the music score**). Replaced the two separate Ainoi drafts (`papline-ephesios-t1ain-pasa-pnoi-private-draft`, `papline-ephesios-t1ain-stich-all-private-draft`) with one continuous `papline-ephesios-t1ain-pasa-pnoi-stichoi-private-draft` (config `cfg/t1ain-full-verses.json`, result `tasks/t1-ainoi-verses.result.json`, manifest `pieces-t1-ainoi-verses.json`): ephesios.pdf pp.45–54, every music line in order, opens with the Pasapnoaria (p45 l7-8, p46 l0-5) and puts each printed στίχος before its sticheron (p46 l7-8 before sticheron α΄, p47 l3-5 before β΄, p48 l0-2 before γ΄, p48 l7-9 before δ΄, p49 l8-9+p50 l0 before ε΄, p50 l9+p51 l0-1 before ς΄, p52 l0-2 before ζ΄, p53 l2-4 before η΄). Blank/heading lines p45 l6, p46 l6, p54 l6-8 excluded. 1223 νεύματα, 55/55 martyria, octave OK range −3..+5, ison 0/0. Anchor is «ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ» with `insert_before=True` — the SAME node as the scanned `tone1-ainoi` scan rule (weekly_tone=1) — so the scan is replaced; anchoring on «Σοὶ πρέπει ὕμνος τῶ Θεῷ.» `match_number=2` left the scan in place. Catalogue 377→378. Verified 29/11 Orthros render shows the combined score and no `tone1-ainoi` scan. Full suite 243 tests OK (skipped 1). Deployed to `/var/www/kihem` and verified publicly on 25/11/2026: the Orthros page has only `papline-ephesios-t1ain-pasa-pnoi-stichoi-private-draft`, with neither old separate draft nor the `tone1-ainoi` scan.
+ - 2026-11-25 tempo correction for the combined tone-1 Ainoi (user: playback stayed fast after every stichologia). The root cause was the reversed `MKXronos2016` mapping, not a missing reset: CTAN `BZXronos` and the embedded font outlines show `F066`/`f` = moderato, `F06B`/`k` = allegro, `F06C`/`l` = presto. `lib/gen_run.py` now maps `F066 → Moderate 115`, `F06B → Quick 168`, `F06C → Quicker 208`, retaining `F064 → Moderate 115`; the earlier opposite inference in `tasks/fix-tempo.result.md` is explicitly superseded. Only `t1ain-full-verses` / `papline-ephesios-t1ain-pasa-pnoi-stichoi` was regenerated. It has 1301 events (1223 notes, 23 tempo events), 55/55 automatic martyria, octave OK range −3..+5, no dropped fthora. Every one of the eight printed stichologia groups now ends with its printed `F066` as Moderate before the sticheron (sequence Quicker → Quick → Moderate; verse δ is Quicker → Moderate). No extra tempo event was inserted. All 1278 non-Tempo events, the pitch sidecar and all non-Tempo `.byzx` elements are unchanged; all 23 bpm values remain unique by `0.01*n`. Regeneration reports 17 ignored `F020` glyphs, now recorded in `tasks/t1-ainoi-verses.result.json`.
+ - The corrected asset was installed at `/var/lib/kihem/digital-scores/papline-ephesios-t1ain-pasa-pnoi-stichoi.byzx` (mtime_ns `1795638566200419491`, SHA-256 `e6517fb8ea6c3bd34da817ea11e1981f74bfa13b3dae9d874d5de500c4cba87a`). Public player URLs now use `?v=<asset-mtime-ns>` and the browser-side Neanes File uses `<score-id>-<asset-mtime-ns>.byzx`; this closes the stale-tab path because Neanes persists documents by filename. The 29/11 public Orthros still has exactly one combined Ainoi attachment and no old drafts or `tone1-ainoi` scan. Real public Neanes playback was verified in headless Chrome: versioned URL/filename, corrected tempo sequence, advancing highlight, no page errors. Evidence is in `/tmp/opencode/t1ain-tempo-after/` and reproducibility check `/root/anast-work/scratch/validate_t1ain_tempo_fix.py`. Full suite after the public-player change: 243 tests OK, 1 skipped.
+- 2026-12-04 digital **πλ. β΄ Great Doxology** for the Orthros of 5/12/2026 (user: «βάλε ψηφιακή μεγάλη δοξολογία πλ. β΄»). 5 December 2026 is a Saturday, the weekly tone is α΄, but Melodos names the Doxology «Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος πλ. β΄» because the Doxastikon of St Savas is pl. 2. New catalogue entry `papline-dox-6-lambadarios-private-draft` (Πέτρου Λαμπαδαρίου, papline «Δοξολογίαι» PDF pp. 416–420, 648 notes, 24 intermediate martyria, 25 warnings, `needs_review`/`public_draft: true`); asset `/var/lib/kihem/digital-scores/papline-dox-6-lambadarios.byzx` (mtime_ns `1796415201507734718`, SHA-256 `e8a9b6260fd911c074b05070acccc4276766cd5fb1b75fb90eb11da11dcdd3b7`) with its `.notes.json` and five 144-dpi source scans. Catalogue 378→379. `src/data/ison_genus.json` gets `{"genus": "soft-chromatic", "start": "Thi"}`; `check_auto_ison.py --score-id papline-dox-6-lambadarios-private-draft` reports mode 6, genus from table, default Δι, one mark `[1] Δι`. Attachment: «πλ. β΄» added to the generated Lambadarios Doxology tuple (anchor «Παράτεινον τὸ ἔλεός σου…»), and the two `tone6-great-doxology` scan rules (main «Σήμερον σωτηρία» + compatibility Trisagion anchor) now carry `replaced_by_digital_score="papline-dox-6-lambadarios-private-draft"`, a new `AttachmentRule` field that makes `enrich_service_html` suppress a scan matched at a *different* anchor whenever the digital score is available. Verified 5/12 render: 4 attachments, the digital πλ. β΄ score sits after «Παράτεινον…» and before the closing Trisagion, and no `tone6-great-doxology` scan; new test `test_plagal_second_digital_doxology_replaces_the_scan` also checks the scan returns when the digital id is absent. Full suite 252 tests OK, 1 skipped. Deployed on 4/12/2026 to `/var/www/kihem` (`src/anastasimatarion.py`, `src/data/digital_scores.json`, `src/data/ison_genus.json`; backups in `/root/backup-kihem-2026-12-04`) and verified locally at `127.0.0.1:5000`: the 5/12 Orthros page (HTTP 200) lists the digital πλ. β΄ Doxology last in the «Μουσικά» menu and contains no `tone6-great-doxology` scan.
+- 2026-12-04 **mp3 isokratis ON by default** (user: «ο neanes player by default να παίζει mp3 ισοκράτημα»). `digital_score_public.html` now reads `localStorage['kihem-ison-mp3'] !== 'off'` in both the toggle and the engine, so only an explicit switch-off is remembered; the button starts as `Ίσον mp3: ON` (aria-pressed true) whenever the score has marks. A press on Neanes' ▶ also installs `isonGesture` listeners in the player's document and starts the first mark's preloaded drone inside that user gesture, so a strict autoplay policy does not silence the default. The status line uses `ISON_NUMBERS` (`src/isokratis.py`, passed by `src/app.py` as `ison_labels`) and names the sounding note («Δι», not Neanes' `Ison.Thi`). Verified in headless Chrome against the live site: the standalone dox-6 page starts `132.mp3` and shows «Ισοκράτης mp3: Δι · 132.mp3 · αυτόματη προεπιλογή, όχι από το PDF»; the embedded 5/12 Orthros score plays inside its frame, the foot bar shows «Δι», and float pause/resume works; `kihem-ison-mp3=off` persists as OFF; real-marked `papline-cher-t7` starts on Ζω 82 and, at 3× speed, changes 82→102→132→82 in step with its marks. The earlier empty status seen on dox-2/cher-t7 was a diagnostic artefact: a *programmatic* `.click()` has no user activation, so Neanes never starts; with a real click `.audio-selected` and the status appear normally. Full suite after the change: 253 tests OK, 1 skipped. Deployed to `/var/www/kihem` (`src/app.py`, `src/isokratis.py`, `src/templates/digital_score_public.html`; backups in `/root/backup-kihem-2026-12-04`).

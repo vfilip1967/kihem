@@ -25,6 +25,7 @@ from src.isokratis import (
     ISON_GAINS,
     ISON_MARK_NUMBERS,
     ISON_NOTES,
+    ISON_NUMBERS,
     ISON_OCTAVE_UP,
     MODE_LABELS,
     IsokratisLibrary,
@@ -474,6 +475,11 @@ def create_app(config: dict | None = None) -> Flask:
         real_ison_marks = digital_score_catalog.ison_marks(score)
         auto_ison_marks = digital_score_catalog.auto_ison_marks(score) if not real_ison_marks else []
         ison_marks = real_ison_marks or auto_ison_marks
+        byzx_path = digital_score_catalog.asset_path(score, "byzx")
+        asset_version = byzx_path.stat().st_mtime_ns if byzx_path is not None else None
+        score_url = f"{base_url}/digital-scores/{score.score_id}/byzx"
+        if asset_version is not None:
+            score_url += f"?v={asset_version}"
         response = Response(
             render_template(
                 "digital_score_public.html",
@@ -482,12 +488,18 @@ def create_app(config: dict | None = None) -> Flask:
                 catalogue_url=f"{base_url}/digital-scores",
                 player_available=player_available,
                 neanes_url=f"{base_url}/digital-scores/neanes/app/",
-                score_url=asset_urls.get("byzx"),
+                score_url=score_url,
+                # Neanes persists documents by filename. Version the browser-side
+                # File name as well as the URL so an installed revision cannot
+                # reopen an older public tab with the same score id.
+                score_filename=(f"{score.score_id}-{asset_version}.byzx"
+                                if asset_version is not None else None),
                 note_labels=digital_score_catalog.note_labels(score),
                 hidden_elements=digital_score_catalog.hidden_elements(score),
                 ison_marks=ison_marks,
                 ison_auto=bool(auto_ison_marks) and not real_ison_marks,
                 ison_mark_numbers=ISON_MARK_NUMBERS,
+                ison_labels=ISON_NUMBERS,
                 ison_gains=ISON_GAINS,
                 ison_octave_up=sorted(ISON_OCTAVE_UP),
                 available_ison=sorted(media_library.ison_numbers),

@@ -8,6 +8,7 @@ from src.isokratis import (
     ISON_GENUS_VALUES,
     ISON_MARK_NUMBERS,
     ISON_NOTES,
+    ISON_NUMBERS,
     ISON_OCTAVE_UP,
     MODE_DEFAULT_ISON,
     IsokratisLibrary,
@@ -71,7 +72,7 @@ class ModeDefaultIsonTests(unittest.TestCase):
                 "4": "Ison.Vou",
                 "5": "Ison.Pa",
                 "6": "Ison.Pa",
-                "7": "Ison.Ga",
+                "7": "Ison.Zo",
                 "8": "Ison.Ni",
             },
         )
@@ -122,12 +123,25 @@ class DefaultIsonForTests(unittest.TestCase):
         cases = {
             "enharmonic": "Ison.Ga",
             "diatonic": "Ison.Zo",
-            "unknown": "Ison.Ga",
-            None: "Ison.Ga",
+            "unknown": "Ison.Zo",
+            None: "Ison.Zo",
         }
         for genus, expected in cases.items():
             with self.subTest(genus=genus):
                 self.assertEqual(default_ison_for("7", genus, "Ἦχος βαρύς", "Ga"), expected)
+
+    def test_barys_reads_a_genus_missing_from_the_table(self):
+        # The nine real-marked βαρύς scores are absent from ison_genus.json,
+        # but their tone labels carry «διατονικός».
+        self.assertEqual(
+            default_ison_for("7", None, "Ἦχος βαρύς · Ζω · διατονικός", None),
+            "Ison.Zo",
+        )
+        self.assertEqual(
+            default_ison_for("7", "", "Βαρύς · Γα · εναρμόνιος", None),
+            "Ison.Ga",
+        )
+        self.assertEqual(default_ison_for("7", None, "Ἦχος βαρύς", None), "Ison.Zo")
 
     def test_plagal_fourth_is_ni_except_when_it_is_ek_tou_ga(self):
         self.assertEqual(default_ison_for("8", "diatonic", "Ἦχος πλ. δ΄ · Ni", "Ni"), "Ison.Ni")
@@ -197,6 +211,13 @@ class IsonMarkMappingTests(unittest.TestCase):
                 "Ison.ThiLow": bases["Δη"],
             },
         )
+
+    def test_mark_labels_show_the_sounding_note_not_the_neanes_name(self):
+        # Neanes calls the Δι drone «Ison.Thi»; the status line must read Δι.
+        self.assertEqual(ISON_NUMBERS[ISON_MARK_NUMBERS["Ison.Thi"]], "Δι")
+        self.assertEqual(ISON_NUMBERS[ISON_MARK_NUMBERS["Ison.ThiLow"]], "Δη")
+        self.assertEqual(ISON_NUMBERS[ISON_MARK_NUMBERS["Ison.Ke"]], "Και")
+        self.assertEqual(ISON_NUMBERS[ISON_MARK_NUMBERS["Ison.Pa"]], "Πα")
 
     def test_every_mark_number_exists_in_the_installed_media_library(self):
         byz = Path(__file__).resolve().parents[1] / "byz"

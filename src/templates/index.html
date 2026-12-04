@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Κιβωτός Ακολουθιών</title>
   {% for asset in neanes_prefetch %}<link rel="prefetch" href="{{ asset }}">
-  {% endfor %}<link rel="stylesheet" href="static/app.css?v=20261119-foot-note">
+  {% endfor %}<link rel="stylesheet" href="static/app.css?v=20261128-prosomia-replay">
 </head>
 <body>
   <header class="site-header">
@@ -110,6 +110,8 @@
               </select>
             </label>
             <div class="ison-actions">
+              <button type="button" class="quiet-button audio-stop-button" data-prosomia-replay
+                aria-label="Επανάληψη ηχογράφησης από την αρχή" title="Επανάληψη ηχογράφησης από την αρχή">↺</button>
               <button type="button" class="quiet-button audio-stop-button" data-prosomia-stop
                 aria-label="Διακοπή ηχογράφησης" title="Διακοπή ηχογράφησης">Ⅱ</button>
             </div>
@@ -510,8 +512,12 @@
         prosomiaAudio.play().then(() => { prosomiaStatus.textContent = `Παίζει: ${trackSelect.selectedOptions[0].textContent}`; })
           .catch(() => { prosomiaStatus.textContent = 'Ο browser δεν επέτρεψε την έναρξη της ηχογράφησης.'; });
       };
+      const restartProsomia = () => {
+        prosomiaAudio.pause(); prosomiaAudio.currentTime = 0; playProsomia();
+      };
       prosomiaGroup.addEventListener('change', () => setTracks(true));
       trackSelect.addEventListener('change', playProsomia);
+      panel.querySelector('[data-prosomia-replay]').addEventListener('click', restartProsomia);
       panel.querySelector('[data-prosomia-stop]').addEventListener('click', () => {
         prosomiaAudio.pause(); prosomiaAudio.currentTime = 0; prosomiaStatus.textContent = 'Η ηχογράφηση σταμάτησε.';
       });

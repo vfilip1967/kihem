@@ -57,7 +57,15 @@ _ISON_NOTE_VALUES: Final[Mapping[str, int]] = {
     "PaHigh": 7,
 }
 _DI_VALUE: Final[int] = 3
-_GA_VALUE: Final[int] = 2
+_PA_VALUE: Final[int] = 0
+
+# Threshold for :data:`src.isokratis.DI_RULE_MODES`: a Martyria segment whose
+# median written note is above it takes Δι.  πλ. δ΄ switches from Νη already
+# above Πα; δ΄ opens on Δι and the rule is a no-op there.
+_DI_RULE_THRESHOLDS: Final[Mapping[str, int]] = {
+    "4": _DI_VALUE,
+    "8": _PA_VALUE,
+}
 
 # Optional editorial data: the genus and opening note read from the small
 # signs beside each score's martyria.  It is private project data, not part of
@@ -295,23 +303,25 @@ class DigitalScoreCatalog:
 
         This is a deliberately simple editorial default, not a claim about
         what the PDF says.  The mode comes from ``tone_label`` and the
-        refined default from ``src/data/ison_genus.json`` (loaded once,
-        lazily) through :func:`src.isokratis.default_ison_for`; the first
-        sounding note gets that ison.  The score is then split at its
-        Martyria elements.  In modes 4 and 8 (:data:`src.isokratis.DI_RULE_MODES`)
-        a segment whose median written melody note lies above Δι uses Δι for
-        that segment, unless the mode default is already at or above Δι.  In
-        mode 2 with the soft-chromatic genus the real ison alternates Βου and
-        Δι with the melody: a segment whose median is up to Γα uses Βου and a
-        higher segment uses Δι, so the first mark is the first segment's.
-        This rule comes from 22 real-marked papline scores (5109 notes; small
-        sample, mainly Lambadarios/Nikolaidis); leave-one-piece-out accuracy
-        was 0.87 versus 0.56 for the best constant, with real marks split
-        Βου 44 % / Δι 56 %.  Hard-chromatic mode 2 keeps constant Πα.  Other
-        modes keep the plain mode/genus default for the whole piece.  Equal
-        consecutive marks are merged.  Missing files, sidecars or genus data
-        never raise; without the private ``.notes.json`` sidecar only the
-        single default mark is returned.
+        refined default from ``src/data/ison_genus.json`` — falling back to
+        the genus word of the label — (loaded once, lazily) through
+        :func:`src.isokratis.default_ison_for`; the first sounding note gets
+        that ison.  The score is then split at its Martyria elements.  In
+        modes 4 and 8 (:data:`src.isokratis.DI_RULE_MODES`) a segment whose
+        median written melody note lies above the mode threshold
+        (:data:`_DI_RULE_THRESHOLDS`) uses Δι, unless the mode default is
+        already at or above Δι.  In mode 2 with the soft-chromatic genus the
+        real ison alternates Βου and Δι with the melody: a segment whose
+        median is up to Δι uses Βου and a higher segment uses Δι, so the
+        first mark is the first segment's.  The thresholds and defaults come
+        from 38 unique real-marked papline scores (7469 notes, 440 marks;
+        small sample, mainly Lambadarios/Nikolaidis/Karakasis); the πλ. δ΄
+        rule scores 0.48 against the real marks (0.33 with the old Δι
+        threshold, 0.22 with a constant Νη).  Hard-chromatic mode 2 keeps
+        constant Πα.  Other modes keep the plain mode/genus default for the
+        whole piece.  Equal consecutive marks are merged.  Missing files,
+        sidecars or genus data never raise; without the private
+        ``.notes.json`` sidecar only the single default mark is returned.
         """
 
         if self.ison_marks(score):
@@ -388,7 +398,7 @@ class DigitalScoreCatalog:
                 if not segment:
                     continue
                 median = statistics.median(value for _, value in segment)
-                wanted = "Ison.Vou" if median <= _GA_VALUE else "Ison.Thi"
+                wanted = "Ison.Vou" if median <= _DI_VALUE else "Ison.Thi"
                 if wanted != current_ison:
                     segment_marks.append([segment[0][0], wanted])
                     current_ison = wanted
@@ -399,11 +409,12 @@ class DigitalScoreCatalog:
             return marks
         current_ison = default
         # The first segment already starts with the default mark above.
+        threshold = _DI_RULE_THRESHOLDS.get(mode, _DI_VALUE)
         for segment in segments[1:]:
             if not segment:
                 continue
             median = statistics.median(value for _, value in segment)
-            wanted = "Ison.Thi" if median > _DI_VALUE else default
+            wanted = "Ison.Thi" if median > threshold else default
             if wanted != current_ison:
                 marks.append([segment[0][0], wanted])
                 current_ison = wanted

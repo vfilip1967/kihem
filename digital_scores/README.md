@@ -371,3 +371,27 @@ venv/bin/python digital_scores/create_reference_ledger.py \
 
 Οι επτά φράσεις δηλώνουν λεκτική/δομική αντιστοίχιση, όχι ακόμη επιβεβαίωση
 κάθε μεμονωμένου τυπογραφικού glyph ή χρονικού σημείου.
+
+## Έλεγχος αυτόματου ισοκρατήματος
+
+Πριν ανέβει μια νέα μεταγραφή, το `digital_scores/check_auto_ison.py` τυπώνει
+τι ίσον θα εφαρμόσει η εφαρμογή, χωρίς να γράψει τίποτα στον κατάλογο ή στο
+`.byzx`:
+
+```bash
+# δοκίμιο εκτός καταλόγου
+venv/bin/python digital_scores/check_auto_ison.py my-hymn.byzx \
+  --tone-label "Ἦχος δ΄ · Δι · διατονικός"
+
+# καταχώριση που υπάρχει ήδη
+venv/bin/python digital_scores/check_auto_ison.py --score-id lithou-sfragisthentos-tone1
+
+# όλα τα ασημείωτα
+venv/bin/python digital_scores/check_auto_ison.py
+```
+
+Δείχνει ήχο, γένος και προέλευσή του (πίνακας/ετικέτα), προεπιλογή και θέσεις
+σημαδιών, και προειδοποιεί για ετικέτα χωρίς ήχο, λείπον `.notes.json` (ένα
+μόνο σημάδι σε όλο το μέλος) ή ήχο που χρειάζεται γένος χωρίς να δηλώνεται.
+Τα `--genus` / `--start` δίνουν προσωρινή τιμή για ένα δοκίμιο. Αναλυτικά οι
+κανόνες: [`docs/ison-rules.md`](../docs/ison-rules.md).

@@ -45,6 +45,13 @@ ISON_MARK_NUMBERS: dict[str, int] = {
 }
 ISON_UNISON = "Ison.Unison"
 
+# The Greek name of each numbered drone file, for the player's status line.
+# «Ison.Thi» sounds Δι (132) and «Ison.Ke» sounds high Κε (144), so the mp3
+# label — not the Neanes mark name — is what the psaltis should read.
+ISON_NUMBERS: dict[int, str] = {
+    int(note["base"]): str(note["label"]) for note in ISON_NOTES
+}
+
 # Steady-state RMS of the numbered drones spans about 1 dB: Πα (102) and Δη
 # (60) are the loudest, Νη (90) the quietest.  The legacy app had a single
 # global volume slider and no per-file normalisation, so the differences are
@@ -82,7 +89,8 @@ ISON_OCTAVE_UP: frozenset[int] = frozenset({144})
 #   * mode 2 uses the soft-chromatic base Δι and the hard-chromatic Πα;
 #   * mode 4 uses the opening note when it is Δι, Πα or Βου (see below);
 #   * mode 6 (πλ. β΄) uses the soft-chromatic Δι and the hard-chromatic Πα;
-#   * mode 7 uses the enharmonic Γα and the diatonic Ζω;
+#   * mode 7 uses the diatonic Ζω and the enharmonic Γα; Ζω is the table
+#     fallback because every real-marked βαρύς in the corpus is diatonic;
 #   * mode 8 (πλ. δ΄) uses Νη unless the piece is «ἐκ τοῦ Γα».
 # The optional plurals (πλ. α΄/δ΄) keep the same basis as their modes.
 MODE_DEFAULT_ISON: dict[str, str] = {
@@ -92,19 +100,19 @@ MODE_DEFAULT_ISON: dict[str, str] = {
     "4": "Ison.Vou",
     "5": "Ison.Pa",
     "6": "Ison.Pa",
-    "7": "Ison.Ga",
+    "7": "Ison.Zo",
     "8": "Ison.Ni",
 }
 
-# Modes whose automatic ison may follow a melody segment whose median written
-# note is above Δι.  Checked against the 22 real-marked papline scores
-# (5109 notes): the «segment mostly above Δι -> Ison.Thi» rule raised
-# agreement with the PDF's real isons in mode 4 (0.15->0.44, 0.19->0.52) and
-# πλ. δ΄ (0.17->0.22, 0.20->0.41), but lowered it in πλ. α΄ (0.83->0.61,
-# 0.69->0.58) and πλ. β΄ (0.66->0.51), where the real ison stays on Πα in
-# high segments.  Modes 1, 3, 5, 6 and 7 therefore keep the plain mode/genus
-# default for the whole piece (a single mark at the first note).  Mode 4 with
-# a Δι default never changes above Δι because the rule is a no-op there.
+# Modes whose automatic ison may follow the register of the melody: a
+# Martyria segment whose median written note lies above the mode's threshold
+# (``src.digital_scores._DI_RULE_THRESHOLDS``) uses Δι.  Re-measured
+# 2026-12-03 on 38 unique real-marked papline scores (7469 notes, 440 marks):
+# the rule helps πλ. δ΄ only with a Πα threshold (0.22 -> 0.48; the older Δι
+# threshold gave 0.33) and is a no-op for mode 4 pieces that open on Δι
+# (0.57).  It lowered agreement in πλ. α΄ and πλ. β΄, so modes 1, 3, 5, 6
+# and 7 keep the plain mode/genus default for the whole piece (a single mark
+# at the first note).
 DI_RULE_MODES: tuple[str, ...] = ("4", "8")
 
 # Canonical opening-note names from ``ison_genus.json`` and Greek/Latin tone
@@ -142,6 +150,27 @@ def _without_accents(value: str) -> str:
     text = unicodedata.normalize("NFD", value)
     text = "".join(char for char in text if not unicodedata.combining(char))
     return text.lower().replace("ς", "σ")
+
+
+# Unambiguous genus words printed in a Greek tone label, e.g.
+# «Ἦχος βαρύς · Ζω · διατονικός».  «χρωματικός» is deliberately absent: it
+# does not say soft or hard, so it never overrides the curated genus table.
+_TONE_LABEL_GENUS: tuple[tuple[str, str], ...] = (
+    ("εναρμον", "enharmonic"),
+    ("διατον", "diatonic"),
+)
+
+
+def _genus_from_tone_label(tone_label: str | None) -> str | None:
+    """Return the genus printed in a tone label, when it is unambiguous."""
+
+    if not isinstance(tone_label, str):
+        return None
+    text = _without_accents(tone_label)
+    for stem, genus in _TONE_LABEL_GENUS:
+        if stem in text:
+            return genus
+    return None
 
 
 def _is_ek_tou_ga(label: str | None) -> bool:
@@ -225,8 +254,10 @@ def default_ison_for(
 
     ``mode_key`` comes from :func:`mode_key_from_tone_label`; ``genus`` and
     ``start`` come from ``src/data/ison_genus.json`` when the catalogue has
-    them.  Modes 1/3/5 keep their fixed basis.  The ambiguous modes use the
-    genus or opening note of the piece:
+    them.  When the table has no genus, the unambiguous genus word of the
+    tone label («διατονικός», «εναρμόνιος») is used instead.  Modes 1/3/5
+    keep their fixed basis.  The ambiguous modes use the genus or opening
+    note of the piece:
 
     * mode 4 (δ΄): opening Δι → Δι, opening Πα → Πα, opening Βου → Βου
       (the last is the heirmologic default); any other opening keeps Βου.
@@ -236,7 +267,8 @@ def default_ison_for(
     * β΄ and πλ. β΄: hard-chromatic → Πα, soft-chromatic → Δι.  Mode 2 with
       the soft-chromatic genus is further refined per Martyria-segment by
       :meth:`src.digital_scores.DigitalScoreCatalog.auto_ison_marks`;
-    * βαρύς: enharmonic → Γα, diatonic → Ζω;
+    * βαρύς: enharmonic → Γα, otherwise Ζω (every real-marked βαρύς in the
+      corpus is diatonic);
     * πλ. δ΄: Νη, unless the label says «ἐκ τοῦ Γα» or the start is Γα.
 
     Without usable genus information the old mode defaults apply.  An unknown
@@ -245,7 +277,10 @@ def default_ison_for(
 
     if mode_key not in MODE_DEFAULT_ISON:
         return None
-    genus_key = genus.strip().lower() if isinstance(genus, str) else None
+    if isinstance(genus, str) and genus.strip():
+        genus_key = genus.strip().lower()
+    else:
+        genus_key = _genus_from_tone_label(tone_label)
     if mode_key == "4":
         opening = _start_note_name(start, tone_label)
         if opening == "Thi":
@@ -260,9 +295,9 @@ def default_ison_for(
             return "Ison.Thi"
         return MODE_DEFAULT_ISON[mode_key]
     if mode_key == "7":
-        if genus_key == "diatonic":
-            return "Ison.Zo"
-        return "Ison.Ga"
+        if genus_key == "enharmonic":
+            return "Ison.Ga"
+        return MODE_DEFAULT_ISON[mode_key]
     if mode_key == "8":
         if _start_is_ga(start) or _is_ek_tou_ga(tone_label):
             return "Ison.Ga"

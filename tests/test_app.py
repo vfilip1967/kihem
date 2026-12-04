@@ -1,4 +1,5 @@
 import json
+import os
 from base64 import b64encode
 import unittest
 from datetime import date, datetime, timedelta, timezone
@@ -71,7 +72,7 @@ class AppTests(unittest.TestCase):
         response = self.client.get("/?date=2026-09-13&services=orthros")
         self.assertEqual(response.status_code, 200)
         text = response.get_data(as_text=True)
-        self.assertIn('href="static/app.css?v=20261119-foot-note"', text)
+        self.assertIn('href="static/app.css?v=20261128-prosomia-replay"', text)
         # A score frame has a fixed height, and a transport bar follows a playing score.
         self.assertIn("scoreFrameHeight", text)
         self.assertIn('id="score-float"', text)
@@ -116,6 +117,11 @@ class AppTests(unittest.TestCase):
         self.assertNotIn('data-prosomia-play', text)
         self.assertNotIn('data-prosomia-pause', text)
         self.assertIn('data-prosomia-stop', text)
+        self.assertIn('data-prosomia-replay', text)
+        self.assertIn('title="Επανάληψη ηχογράφησης από την αρχή">↺</button>', text)
+        self.assertIn("const restartProsomia = () => {", text)
+        self.assertIn("prosomiaAudio.pause(); prosomiaAudio.currentTime = 0; playProsomia();", text)
+        self.assertIn("panel.querySelector('[data-prosomia-replay]').addEventListener('click', restartProsomia);", text)
         self.assertIn('title="Διακοπή ισοκρατήματος">Ⅱ</button>', text)
         self.assertIn('title="Διακοπή ηχογράφησης">Ⅱ</button>', text)
         self.assertNotIn('>■ Διακοπή</button>', text)
@@ -249,7 +255,28 @@ class AppTests(unittest.TestCase):
         self.assertEqual(public_score.headers["Cache-Control"], "no-store, max-age=0")
         self.assertIn("Ελεγμένο μέλος", public_score.get_data(as_text=True))
         self.assertIn("digital-scores/neanes/app", public_score.get_data(as_text=True))
-        self.assertIn("reclaimReaderWidth", public_score.get_data(as_text=True))
+        public_html = public_score.get_data(as_text=True)
+        asset_version = (digital_assets / "verified-score.byzx").stat().st_mtime_ns
+        self.assertIn(
+            f'const scoreUrl = "/digital-scores/verified-score/byzx?v={asset_version}";',
+            public_html,
+        )
+        self.assertIn(
+            f'const filename = "verified-score-{asset_version}.byzx";',
+            public_html,
+        )
+        # A replaced public asset must get a new Neanes document name, not just
+        # a cache-busted URL, because Neanes persists tabs by filename.
+        os.utime(
+            digital_assets / "verified-score.byzx",
+            ns=(asset_version + 1_000_000_000, asset_version + 1_000_000_000),
+        )
+        revised = client.get("/digital-scores/verified-score/").get_data(as_text=True)
+        revised_version = (digital_assets / "verified-score.byzx").stat().st_mtime_ns
+        self.assertNotEqual(revised_version, asset_version)
+        self.assertIn(f'const filename = "verified-score-{revised_version}.byzx";', revised)
+        self.assertIn(f'const scoreUrl = "/digital-scores/verified-score/byzx?v={revised_version}";', revised)
+        self.assertIn("reclaimReaderWidth", public_html)
         self.assertIn("useNeanesPageWidth", public_score.get_data(as_text=True))
         self.assertIn("startReaderSelfHealing", public_score.get_data(as_text=True))
         self.assertIn("ResizeObserver(onGeometryChange)", public_score.get_data(as_text=True))
@@ -403,13 +430,18 @@ class AppTests(unittest.TestCase):
         self.assertEqual(with_marks.status_code, 200)
         text = with_marks.get_data(as_text=True)
         self.assertIn('id="ison-mp3-toggle"', text)
-        self.assertIn("Ίσον mp3: OFF", text)
+        self.assertIn("Ίσον mp3: ON", text)
+        self.assertIn('id="ison-mp3-toggle" class="quiet-button ison-toggle" type="button" aria-pressed="true"', text)
+        self.assertIn("localStorage.getItem(mp3Key) !== 'off'", text)
+        self.assertIn("localStorage.getItem('kihem-ison-mp3') !== 'off'", text)
         self.assertIn('id="melody-toggle"', text)
         self.assertIn("'kihem-melody'", text)
         self.assertIn("'kihem-ison-mp3'", text)
         self.assertIn('id="ison-mp3-volume"', text)
         self.assertIn('"Ison.Pa"', text)
         self.assertIn("const isonMarkNumbers =", text)
+        self.assertIn("const isonLabels =", text)
+        self.assertIn("isonLabels[number]", text)
         self.assertIn("const isonUnisonMark = 'Ison.Unison'", text)
         self.assertIn("createMediaElementSource", text)
         self.assertIn("kihemIsonGesture", text)
@@ -485,7 +517,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         text = response.get_data(as_text=True)
         self.assertIn('id="ison-mp3-toggle"', text)
-        self.assertIn("Ίσον mp3: OFF", text)
+        self.assertIn("Ίσον mp3: ON", text)
         self.assertIn('"Ison.Pa"', text)
         self.assertIn("αυτόματη προεπιλογή, όχι από το PDF", text)
         self.assertIn("const isonAuto = true", text)

@@ -204,6 +204,12 @@ class AttachmentRule:
     # (owner, 2026-10-30).  The Timiotera is the exception: the scan stays and
     # the digital score is shown in addition to it.
     replace_scan: bool = True
+    # Some scans and their digital settings are matched at different anchors
+    # (the scanned pl. 2 Doxology starts at «Σήμερον σωτηρία», the digital one
+    # at «Παράτεινον»).  Name the catalogue id here and the scan is suppressed
+    # whenever that digital score is available, so the same hymn is not shown
+    # twice with two different anchors.
+    replaced_by_digital_score: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1315,6 +1321,19 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         insert_before=True,
         digital_title="Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος πλ. δ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
     ),
+    # First tone (29/11/2026 package): one continuous Ephesios Ainoi score that
+    # opens with the Pasapnoaria and prints each στίχος before its sticheron.
+    # It replaces both the earlier pasapnoaria-only and stichera-only drafts.
+    AttachmentRule(
+        "orthros",
+        "ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ",
+        "papline-ephesios-t1ain-pasa-pnoi-stichoi-private-draft",
+        weekly_tone=1,
+        weekdays=(6,),
+        required_text=("Στιχηρὰ Ἀναστάσιμα",),
+        insert_before=True,
+        digital_title="Αἶνοι · Πασαπνοάρια και Στίχοι · ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή)",
+    ),
     AttachmentRule(
         "orthros",
         # Melodos breaks the last line, so the anchor is its final text node.
@@ -1322,6 +1341,27 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         "papline-ephesios-eothinon-2-private-draft",
         required_text=("ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ Β",),
         digital_title="Ἑωθινὸν β΄ «Μετὰ μύρων» · ἦχος β΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+    ),
+    # Eothinon Doxastika of Petros Ephesios.  The Eothinon cycle is
+    # independent of the week's tone: 29/11/2026 is week tone α΄ but appoints
+    # ΕΩΘΙΝΟΝ Δ΄.  Attach Δ΄ to that Sunday, and keep the tone-α΄ setting for
+    # Eothinon-A Sundays.  Both are gated by Melodos' own heading, not by the
+    # calendar-computed tone.
+    AttachmentRule(
+        "orthros",
+        "πρὸς ἑαυτὸν τὰ θαυμάσια.",
+        "papline-ephesios-eothinon-4-private-draft",
+        required_text=("ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ Δ",),
+        weekdays=(6,),
+        digital_title="Ἑωθινὸν δ΄ «Ὄρθρος ἦν βαθύς» · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+    ),
+    AttachmentRule(
+        "orthros",
+        "Σωτὴρ τῶν ψυχῶν ἡμῶν",
+        "papline-ephesios-eothinon-1-private-draft",
+        required_text=("ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ Α",),
+        weekdays=(6,),
+        digital_title="Ἑωθινὸν α΄ «Εἰς τὸ ὄρος τοῖς Μαθηταῖς» · ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
     ),
     AttachmentRule(
         "orthros",
@@ -1548,6 +1588,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         # The Great Doxology belongs immediately before the resurrectional
         # dismissal hymn, never at the opening Trisagion.
         insert_before=True,
+        replaced_by_digital_score="papline-dox-6-lambadarios-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1602,7 +1643,9 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
             digital_title=f"Μεγάλη Δοξολογία, ἦχος {_tone} · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
         )
         for _tone, _score_id in (
+            ("α΄", "papline-dox-1-lambadarios-private-draft"),
             ("β΄", "papline-dox-2-lambadarios-private-draft"),
+            ("πλ. β΄", "papline-dox-6-lambadarios-private-draft"),
             ("βαρύς", "papline-dox-7-lambadarios-private-draft"),
             ("πλ. δ΄", "papline-dox-8-lambadarios-private-draft"),
         )
@@ -1617,6 +1660,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         required_text_any=_TONE6_DOXOLOGY_INSTRUCTIONS,
         excluded_text_any=("Σήμερον σωτηρία τῷ κόσμῳ γέγονεν.",) + _OTHER_DOXOLOGY_SELECTORS_THAN_PL2,
         preceding_text="ἐν τῷ φωτί σου ὀψόμεθα φῶς.",
+        replaced_by_digital_score="papline-dox-6-lambadarios-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -2226,6 +2270,17 @@ PILOT_RULES += (
         preceding_text="Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν",
         digital_title="Κοινωνικόν «Αἰνεῖτε», ἦχος πλ. α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή)",
     ),
+    # Sunday tone-α΄ Cherubikon.  Gated on Melodos' own tone sentence (not the
+    # calendar-computed weekly tone) so it fires only when the Liturgy rubric
+    # really appoints tone α΄; the scanned α΄ setting is then replaced.
+    AttachmentRule(
+        "litourgia",
+        "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες",
+        "papline-cher-t1-lambadarios-private-draft",
+        required_text_any=_TONE_REQUIREMENTS[1],
+        weekdays=(6,),
+        digital_title="Χερουβικόν, ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή)",
+    ),
 )
 
 # The Trisagion after the Eisodikon is always sung in tone 2, whatever the
@@ -2341,6 +2396,13 @@ _LITURGY_DIGITAL_DRAFTS: Final[
             "Ἄξιόν ἐστιν · ἦχος α΄ · Γρηγορίου Πρωτοψάλτου (ψηφιακή)",
             None,
             (),
+        ),
+        (
+            "Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν",
+            "papline-koin-t1-koinonikon-lambadarios-private-draft",
+            "Κοινωνικόν «Αἰνεῖτε» · ἦχος α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή)",
+            "Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν",
+            (6,),
         ),
     ),
     2: (
@@ -2883,6 +2945,12 @@ def enrich_service_html(
         return value
 
     for rule in rules:
+        if rule.replaced_by_digital_score is not None and (
+            rule.replaced_by_digital_score in verified_digital_scores
+        ):
+            # The digital setting of this same hymn takes the place of the
+            # scan, even though the two are matched at different anchors.
+            continue
         if rule.digital_title is not None:
             if rule.piece_id not in verified_digital_scores:
                 continue

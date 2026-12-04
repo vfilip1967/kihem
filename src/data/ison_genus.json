@@ -1210,5 +1210,9 @@
  "papline-tim-varys-private-draft": {
   "genus": "enharmonic",
   "start": "Ga"
+ },
+ "papline-dox-6-lambadarios-private-draft": {
+  "genus": "soft-chromatic",
+  "start": "Thi"
  }
 }

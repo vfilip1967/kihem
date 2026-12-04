@@ -225,7 +225,7 @@ class DigitalScoreCatalogTests(unittest.TestCase):
             ("mode-one", "Ἦχος α΄", "Ison.Pa"),
             ("mode-five", "Ἦχος πλ. α΄", "Ison.Pa"),
             ("mode-six", "Ἦχος πλ. β΄", "Ison.Pa"),
-            ("mode-seven", "Ἦχος βαρύς", "Ison.Ga"),
+            ("mode-seven", "Ἦχος βαρύς", "Ison.Zo"),
         )
         self.write_catalog([self.score(id=score_id, tone_label=label) for score_id, label, _ in cases])
         catalog = DigitalScoreCatalog(self.catalog_path, self.storage)
@@ -351,6 +351,109 @@ class DigitalScoreCatalogTests(unittest.TestCase):
             catalog.auto_ison_marks(score),
             [[1, "Ison.Vou"], [5, "Ison.Thi"], [9, "Ison.Vou"]],
         )
+
+    def test_soft_chromatic_mode_two_keeps_vou_up_to_di(self):
+        score_id = "papline-kat-kyrap-s-α-private-draft"
+        self.write_catalog([self.score(id=score_id, tone_label="Ἦχος β΄")])
+        catalog = DigitalScoreCatalog(self.catalog_path, self.storage)
+        score = catalog.get(score_id)
+        byzx = self.storage / "lithou-sfragisthentos-tone1.byzx"
+        elements = [{"elementType": "Martyria", "note": "Thi"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        elements += [{"elementType": "Martyria", "note": "Thi"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        elements += [{"elementType": "Martyria", "note": "Thi"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        byzx.write_text(json.dumps({"staff": {"elements": elements}}), encoding="utf-8")
+        byzx.with_suffix(".notes.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "physical": {
+                        "1": ["Thi"],
+                        "2": ["Thi"],
+                        "3": ["Thi"],
+                        "5": ["Ke"],
+                        "6": ["Zo"],
+                        "7": ["Ke"],
+                        "9": ["Thi"],
+                        "10": ["Thi"],
+                        "11": ["Thi"],
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            catalog.auto_ison_marks(score),
+            [[1, "Ison.Vou"], [5, "Ison.Thi"], [9, "Ison.Vou"]],
+        )
+
+    def test_plagal_fourth_switches_to_di_above_pa(self):
+        self.write_catalog([self.score(id="mode-eight", tone_label="Ἦχος πλ. δ΄")])
+        catalog = DigitalScoreCatalog(self.catalog_path, self.storage)
+        score = catalog.get("mode-eight")
+        byzx = self.storage / "lithou-sfragisthentos-tone1.byzx"
+        elements = [{"elementType": "Martyria", "note": "Ni"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        elements += [{"elementType": "Martyria", "note": "Ni"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        elements += [{"elementType": "Martyria", "note": "Ni"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        byzx.write_text(json.dumps({"staff": {"elements": elements}}), encoding="utf-8")
+        byzx.with_suffix(".notes.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "physical": {
+                        "1": ["Ni"],
+                        "2": ["Pa"],
+                        "3": ["Vou"],
+                        "5": ["Vou"],
+                        "6": ["Ga"],
+                        "7": ["Vou"],
+                        "9": ["Pa"],
+                        "10": ["Pa"],
+                        "11": ["Pa"],
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            catalog.auto_ison_marks(score),
+            [[1, "Ison.Ni"], [5, "Ison.Thi"], [9, "Ison.Ni"]],
+        )
+
+    def test_mode_four_with_a_thi_default_does_not_switch_above_di(self):
+        self.write_catalog(
+            [self.score(id="mode-four-thi", tone_label="Ἦχος δ΄ · Δι · διατονικός")]
+        )
+        catalog = DigitalScoreCatalog(self.catalog_path, self.storage)
+        score = catalog.get("mode-four-thi")
+        byzx = self.storage / "lithou-sfragisthentos-tone1.byzx"
+        elements = [{"elementType": "Martyria", "note": "Thi"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        elements += [{"elementType": "Martyria", "note": "Thi"}]
+        elements += [{"elementType": "Note"} for _ in range(3)]
+        byzx.write_text(json.dumps({"staff": {"elements": elements}}), encoding="utf-8")
+        byzx.with_suffix(".notes.json").write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "physical": {
+                        "1": ["Thi"],
+                        "2": ["Ke"],
+                        "3": ["ZoHigh"],
+                        "5": ["Pa"],
+                        "6": ["Vou"],
+                        "7": ["Ga"],
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.assertEqual(catalog.auto_ison_marks(score), [[1, "Ison.Thi"]])
 
     def test_hard_chromatic_pa_default_keeps_pa_above_di(self):
         self.write_catalog(

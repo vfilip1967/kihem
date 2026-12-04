@@ -340,7 +340,7 @@ button:hover { background: var(--wine-dark); }
 }
 .service-nav > .isokratis-panel .prosomia-player {
   display: grid;
-  grid-template-columns: 82px minmax(110px, 160px) 29px;
+  grid-template-columns: 82px minmax(110px, 160px) auto;
   gap: 7px;
   align-items: end;
   justify-content: start;
@@ -350,7 +350,12 @@ button:hover { background: var(--wine-dark); }
 }
 .service-nav > .isokratis-panel .prosomia-player > label { gap: 2px; margin: 0; font-size: 0.61rem; }
 .service-nav > .isokratis-panel .prosomia-player select { min-height: 29px; padding: 0 6px; font-size: 0.72rem; }
-.service-nav > .isokratis-panel .prosomia-player .ison-actions { grid-column: auto; grid-row: auto; }
+.service-nav > .isokratis-panel .prosomia-player .ison-actions {
+  grid-column: auto;
+  grid-row: auto;
+  width: max-content;
+  flex-wrap: nowrap;
+}
 
 .service-nav a {
   padding: 8px 12px;
@@ -642,7 +647,7 @@ button:hover { background: var(--wine-dark); }
   }
   .service-nav > .isokratis-panel .audio-stop-button { width: 27px; min-width: 27px; height: 27px; }
   .service-nav > .isokratis-panel .prosomia-player {
-    grid-template-columns: 76px minmax(100px, 150px) 27px;
+    grid-template-columns: 76px minmax(100px, 150px) auto;
     gap: 4px;
   }
   .service-nav > .isokratis-panel .prosomia-player .ison-actions { grid-column: 3; grid-row: 1; }
