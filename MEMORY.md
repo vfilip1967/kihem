@@ -987,7 +987,7 @@ This file records only durable implementation decisions.
 - Automatic ison default (2026-11-07; genus refinement ISON5, data refinements
   ISON7): when a digital score has no real `ison` marks,
   `isokratis.default_ison_for` returns the editorial default from the mode
-  plus the optional genus/start record in `src/data/ison_genus.json` (303
+  plus the optional genus/start record in `src/data/ison_genus.json` (306
   entries, read by `digital_scores.load_ison_genus` / the cached
   `ison_genus_table`; a missing file is `{}`; when the table has no entry the
   unambiguous genus word of the label («διατονικός»/«εναρμόνιος») is used).
@@ -1004,7 +1004,12 @@ This file records only durable implementation decisions.
   (`DI_RULE_MODES` in `isokratis.py`), and only when the default is below Δι,
   it uses `Ison.Thi` for a segment whose median written note (sidecar
   `physical`) is above the mode threshold (`_DI_RULE_THRESHOLDS`: Δι for
-  mode 4, Πα for πλ. δ΄); a mode-4 Δι default makes this a no-op. Mode 2 with
+  mode 4, Πα for πλ. δ΄); a mode-4 Δι default makes this a no-op. The two
+  scores the owner asked about — the πλ. β΄ Δοξολογία of Petros Lambadarios
+  and «Εἴη τὸ ὄνομα Κυρίου» in δ΄ — are recorded explicitly with `start:
+  Thi`: both open and close on Δι, so the fixed ison is Δι for the whole
+  piece and no segment switch applies (the old «Δη» reading was the low
+  octave label of the same pitch, 132−60 = 72). Mode 2 with
   the soft-chromatic genus uses a separate segment rule: median up to Δι →
   Vou, above → Thi, with the first mark taken from the first segment. The
   hard-chromatic Pa default never alternates, and modes 1, 3, 5, 6 and 7 keep

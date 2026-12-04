@@ -302,6 +302,10 @@ class DigitalScoreCatalogTests(unittest.TestCase):
             ("papline-kat-megsab-s-α-private-draft", "Ἦχος πλ. β΄", "Ison.Thi"),
             ("papline-kat-pent-s-α-private-draft", "Ἦχος βαρύς", "Ison.Ga"),
             ("papline-kat-sabva-s-α-private-draft", "Ἦχος πλ. δ΄", "Ison.Ga"),
+            # The two scores the owner asked about: both open and close on Δι
+            # (Neanes «Thi»), so the fixed ison is Δι, never a low Δη.
+            ("papline-dox-6-lambadarios-private-draft", "Ἦχος πλ. β΄ · Δι · μαλακός χρωματικός", "Ison.Thi"),
+            ("papline-lit-eie-to-onoma-private-draft", "Ἦχος δ΄ · Δι · διατονικός", "Ison.Thi"),
             ("not-in-genus", "Ἦχος πλ. δ΄", "Ison.Ni"),
         )
         self.write_catalog([self.score(id=score_id, tone_label=label) for score_id, label, _ in cases])

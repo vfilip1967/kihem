@@ -193,6 +193,21 @@ class IsonGenusDataTests(unittest.TestCase):
                 self.assertIn(entry.get("genus"), ISON_GENUS_VALUES)
                 self.assertIsInstance(entry.get("start"), str)
 
+    def test_the_two_questioned_scores_start_and_end_on_di(self):
+        # «Δόξα σοι τῷ δείξαντι» πλ. β΄ (Πέτρος Λαμπαδάριος) and «Εἴη τὸ ὄνομα
+        # Κυρίου» δ΄ both begin on Δι and close on Δι, so the automatic ison is
+        # the fixed Δι (Neanes «Thi») for the whole piece.
+        data = Path(__file__).resolve().parents[1] / "src" / "data"
+        genus = json.loads((data / "ison_genus.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            genus["papline-dox-6-lambadarios-private-draft"],
+            {"genus": "soft-chromatic", "start": "Thi"},
+        )
+        self.assertEqual(
+            genus["papline-lit-eie-to-onoma-private-draft"],
+            {"genus": "diatonic", "start": "Thi"},
+        )
+
 
 class IsonMarkMappingTests(unittest.TestCase):
     def test_mark_numbers_use_the_ison_bases_at_register_and_semitone_zero(self):
