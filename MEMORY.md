@@ -20,7 +20,15 @@ This file records only durable implementation decisions.
 - The heading copies Melodos' date, weekly tone and feast/saints text. The
   monthly calendar response is cached; it is never guessed.
 - Sunday Orthros has verified, tone-specific clips for the Kathismata,
-  Anavathmoi and resurrectional canon odes 1 and 3 in all eight tones.  Match
+  Anavathmoi and resurrectional canon odes 1 and 3 in all eight tones.  Tone 2
+  instead uses digital Neanes drafts of the two resurrectional Odes from
+  Papadopoulos (PDF pp. 60–64), anchored at «Κανὼν Ἀναστάσιμος» (matches 1
+  and 2), with the 1905 scans suppressed.  Their written notes match every
+  printed line-end martyria (16/16 and 14/14); the four note-attached
+  DiatonicKe/HardChromaticThi fthora glyphs were omitted because automatic
+  placement shifted the sung names away from those martyria, while the small
+  F024/F025 signs under martyria are kept as accidentals (they are needed for
+  Ode 3's 14/14).  Match
   every tone-specific clip against the «Ήχος εβδομάδος» heading returned by
   Melodos for that date; never derive it from the calendar. This tone changes
   on Sunday and governs the whole following week, so incidental feast tones

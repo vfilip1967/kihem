@@ -993,6 +993,45 @@ class AnastasimatarionTests(unittest.TestCase):
         self.assertNotIn('data-music-piece="tone8-kathismata"', result.html)
         self.assertLess(result.html.index("tone7-kathismata"), result.html.index("Ἀναστάσιμα εὐλογητάρια"))
 
+    def test_tone_two_canons_prefer_the_digital_scores_in_both_odes(self):
+        source = (
+            "Ήχος εβδομάδος Β΄.<br>"
+            "ΩΔΗ Α΄ ΚΑΝΟΝΩΝ<br>Κανὼν Ἀναστάσιμος<br>Ἦχος β΄<br>"
+            "Ὁ Εἱρμός.<br>"
+            "ΩΔΗ Γ΄ ΚΑΝΟΝΩΝ<br>Κανὼν Ἀναστάσιμος<br>Ἦχος β΄<br>"
+            "Ὁ Εἱρμός.<br>"
+        )
+        score1 = "papline-orthros-t2-canon-ode-1-private-draft"
+        score3 = "papline-orthros-t2-canon-ode-3-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 6),
+            "orthros",
+            source,
+            verified_digital_scores={score1, score3},
+        )
+
+        self.assertEqual(result.attachment_count, 2)
+        self.assertEqual(result.html.count(f'data-music-piece="{score1}"'), 1)
+        self.assertEqual(result.html.count(f'data-music-piece="{score3}"'), 1)
+        self.assertNotIn('data-music-piece="tone2-canon-ode-1"', result.html)
+        self.assertNotIn('data-music-piece="tone2-canon-ode-3"', result.html)
+        self.assertLess(result.html.index(score1), result.html.index(score3))
+        self.assertLess(
+            result.html.index(score1),
+            result.html.index("Ὁ Εἱρμός."),
+        )
+
+    def test_tone_two_weekday_without_a_resurrectional_canon_gets_no_digital_canons(self):
+        source = (
+            "Ήχος εβδομάδος Β΄.<br>Ὄρθρος καθημερινός<br>ΩΔΗ Α΄<br>"
+            "Κανὼν τοῦ Ἁγίου<br>Ὁ Εἱρμός.<br>"
+        )
+
+        result = enrich_service_html(date(2026, 12, 7), "orthros", source)
+
+        self.assertNotIn("papline-orthros-t2-canon-ode-1", result.html)
+        self.assertNotIn("papline-orthros-t2-canon-ode-3", result.html)
+
     def test_weekday_prokeimenon_does_not_receive_sunday_anavathmoi(self):
         source = "Ήχος εβδομάδος Βαρύς.<br>Προκείμενον Ἦχος βαρύς<br>Καθημερινός Όρθρος"
         result = enrich_service_html(date(2026, 9, 22), "orthros", source)
