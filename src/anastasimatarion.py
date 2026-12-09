@@ -949,8 +949,20 @@ _TONE6_DOXOLOGY_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "η δοξολογία σήμερα ψάλλεται στην ήχο της ημέρας δηλαδή ήχο πλ β",
 )
 _DOXOLOGY_SELECTOR: Final = "Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος "
+_ALL_DOXOLOGY_SELECTORS: Final[tuple[str, ...]] = tuple(
+    _DOXOLOGY_SELECTOR + _tone
+    for _tone in ("α΄", "β΄", "γ΄", "δ΄", "πλ. α΄", "πλ. β΄", "βαρύς", "πλ. δ΄")
+)
 _OTHER_DOXOLOGY_SELECTORS_THAN_PL2: Final[tuple[str, ...]] = tuple(
     _DOXOLOGY_SELECTOR + _tone for _tone in ("α΄", "β΄", "γ΄", "δ΄", "πλ. α΄", "βαρύς", "πλ. δ΄")
+)
+# Melodos sometimes has no Doxology selector and instead explains the tone in
+# a rubric: «…ψάλλεται στην ήχο της ημέρας δηλαδή ήχο γ΄.» (13/12/2026) or
+# «…στον ήχο του δοξαστικού» (pl. β΄, 8/11/2026).  These are authoritative and
+# take precedence over the weekly-tone fallback below.
+_DOXOLOGY_DAY_INSTRUCTION: Final = "η δοξολογία σήμερα ψάλλεται στην ήχο της ημέρας δηλαδή ήχο "
+_DOXOLOGY_DOXASTIKON_INSTRUCTION: Final = (
+    "η δοξολογία σήμερα ψάλλεται στον ήχο του δοξαστικού"
 )
 
 # Matching is accent- and punctuation-insensitive; the stored polytonic text
@@ -1114,24 +1126,25 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         "resurrectional-evlogitaria",
         required_text=("Ἐν συνεχεία ψάλλονται τά Ἀναστάσιμα εὐλογητάρια.",),
         match_number=3,
-        # The digital slow set of Petros Lampadarios (Papadopoulos, PDF
-        # pp. 263–269) replaces the 1905 scan for every Sunday.
-        replaced_by_digital_score="papline-orthros-evlogitaria-lambadarios-private-draft",
+        # The short set of Gabriel Kountiadou (Pentekostarion, PDF pp. 397–401)
+        # is the one parishes normally sing on Sunday morning; it replaces the
+        # 1905 scan for every Sunday (and the longer Lambadarios set).
+        replaced_by_digital_score="papline-orthros-evlogitaria-short-private-draft",
     ),
     AttachmentRule(
         "orthros",
         "λληλούϊα, Ἀλληλούϊα, Ἀλληλούϊα. Δόξα σοὶ ὁ Θεός.",
-        "papline-orthros-evlogitaria-lambadarios-private-draft",
+        "papline-orthros-evlogitaria-short-private-draft",
         required_text=("Ἐν συνεχεία ψάλλονται τά Ἀναστάσιμα εὐλογητάρια.",),
         match_number=3,
-        digital_title="Ἀναστάσιμα Εὐλογητάρια · ἦχος πλ. α΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+        digital_title="Ἀναστάσιμα Εὐλογητάρια (σύντομα) · ἦχος πλ. α΄ · Γαβριὴλ Κουντιάδου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
     ),
     AttachmentRule(
         "orthros",
         "σὺν πάση πνοὴ τῶν κάτω.",
         "tone6-anavathmoi",
         weekly_tone=6,
-        replaced_by_digital_score="papline-ephesios-p2-anavathmoi-06-private-draft",
+        replaced_by_digital_score="papline-ephesios-p2-anavathmoi-full-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1170,6 +1183,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         semantic_context="ainoi",
         expected_reviewer_choice="short_ainoi",
         insert_before=True,
+        replaced_by_digital_score="papline-ephesios-p4-ainoi-full-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1192,7 +1206,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         insert_before=True,
         # The Ephesios digital Ainoi (Πᾶσα πνοή + four stichera) replace the
         # 1905 scan of the same tone.
-        replaced_by_digital_score="papline-ephesios-t2-ainoi-stich-private-draft",
+        replaced_by_digital_score="papline-ephesios-t2-ainoi-full-private-draft",
     ),
     # A feast Sunday can replace the Eothinon Doxastikon with the Doxastikon
     # of the feast. The Resurrectional Ainoi still belong immediately before
@@ -1206,7 +1220,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         semantic_context="ainoi",
         expected_reviewer_choice="slow_ainoi",
         insert_before=True,
-        replaced_by_digital_score="papline-ephesios-t2-ainoi-stich-private-draft",
+        replaced_by_digital_score="papline-ephesios-t2-ainoi-full-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1217,7 +1231,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         semantic_context="ainoi",
         expected_reviewer_choice="short_ainoi",
         insert_before=True,
-        replaced_by_digital_score="papline-ephesios-t3-ainoi-stich-private-draft",
+        replaced_by_digital_score="papline-ephesios-t3-ainoi-full-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1276,7 +1290,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         semantic_context="ainoi",
         expected_reviewer_choice="slow_ainoi",
         insert_before=True,
-        replaced_by_digital_score="papline-ephesios-p2-ainoi-stich-private-draft",
+        replaced_by_digital_score="papline-ephesios-p2-ainoi-full-private-draft",
     ),
     # A feast Sunday can replace the Eothinon Doxastikon with the feast
     # Doxastikon (Synaxis of the Archangels, 8 November 2026), so the
@@ -1294,7 +1308,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         expected_reviewer_choice="slow_ainoi",
         insert_before=True,
         excluded_text_any=("ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ",),
-        replaced_by_digital_score="papline-ephesios-p2-ainoi-stich-private-draft",
+        replaced_by_digital_score="papline-ephesios-p2-ainoi-full-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1305,105 +1319,50 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         semantic_context="ainoi",
         expected_reviewer_choice="short_ainoi",
         insert_before=True,
+        replaced_by_digital_score="papline-ephesios-gr-ainoi-full-private-draft",
     ),
-    # Digital Anastasimatarion of Petros Ephesios (papline): «Πᾶσα πνοή»
-    # with its two verses, then the resurrectional stichera, which replace
-    # the scanned barys Ainoi at the same place.
-    AttachmentRule(
-        "orthros",
-        "Σοὶ πρέπει ὕμνος τῶ Θεῷ.",
-        "papline-ephesios-gro-10-pasa-pnoi-private-draft",
-        match_number=2,
-        weekly_tone=7,
-        weekdays=(6,),
-        required_text=("Στιχηρὰ Ἀναστάσιμα",),
-        digital_title="Πᾶσα πνοή · ἦχος βαρύς · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
-    ),
-    AttachmentRule(
-        "orthros",
-        "ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ",
-        "papline-ephesios-gro-11-ainoi-private-draft",
-        weekly_tone=7,
-        weekdays=(6,),
-        required_text=("Στιχηρὰ Ἀναστάσιμα",),
-        insert_before=True,
-        digital_title="Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος βαρύς · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
-    ),
-    # Same source, plagal fourth tone (21/11/2026 package).
-    AttachmentRule(
-        "orthros",
-        "Σοὶ πρέπει ὕμνος τῶ Θεῷ.",
-        "papline-ephesios-pl4ain-01-pasa-pnoi-private-draft",
-        match_number=2,
-        weekly_tone=8,
-        weekdays=(6,),
-        required_text=("Στιχηρὰ Ἀναστάσιμα",),
-        digital_title="Πᾶσα πνοή · ἦχος πλ. δ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
-    ),
-    AttachmentRule(
-        "orthros",
-        "ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ",
-        "papline-ephesios-pl4ain-stich-all-private-draft",
-        weekly_tone=8,
-        weekdays=(6,),
-        required_text=("Στιχηρὰ Ἀναστάσιμα",),
-        insert_before=True,
-        digital_title="Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος πλ. δ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
-    ),
-    # First tone (29/11/2026 package): one continuous Ephesios Ainoi score that
-    # opens with the Pasapnoaria and prints each στίχος before its sticheron.
-    # It replaces both the earlier pasapnoaria-only and stichera-only drafts.
-    AttachmentRule(
-        "orthros",
-        "ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ",
-        "papline-ephesios-t1ain-pasa-pnoi-stichoi-private-draft",
-        weekly_tone=1,
-        weekdays=(6,),
-        required_text=("Στιχηρὰ Ἀναστάσιμα",),
-        insert_before=True,
-        digital_title="Αἶνοι · Πασαπνοάρια και Στίχοι · ἦχος α΄ · Πέτρου Ἐφεσίου (ψηφιακή)",
-    ),
-    # Second, third and sixth tones (5/12/2026 package): «Πᾶσα πνοή» with its
-    # verses, then the four resurrectional stichera, each from the Ephesios
-    # Anastasimatarion.  A feast Sunday prints feast Prosomoia instead of the
-    # Eothinon heading; the stichera still belong immediately before them.
+    # Digital Anastasimatarion of Petros Ephesios (papline): one continuous
+    # score per tone, «Πᾶσα πνοή» with its verses and then the resurrectional
+    # stichera (owner, 2026-12-05).  A feast Sunday prints feast Prosomoia
+    # instead of the Eothinon heading, so every tone is attached at the
+    # «Σοὶ πρέπει ὕμνος τῶ Θεῷ.» anchor that closes the Pasapnoaria.
     *(
         AttachmentRule(
             "orthros",
             "Σοὶ πρέπει ὕμνος τῶ Θεῷ.",
-            f"papline-ephesios-{_tag}-pasa-pnoi-private-draft",
+            _score,
             match_number=2,
             weekly_tone=_tone,
             weekdays=(6,),
             required_text=("Στιχηρὰ Ἀναστάσιμα",),
-            digital_title=_pasa_title,
+            digital_title=_title,
         )
-        for _tone, _tag, _pasa_title in (
-            (2, "t2", "Πᾶσα πνοή · ἦχος β΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή"),
-            (3, "t3", "Πᾶσα πνοή · ἦχος γ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή"),
-            (6, "p2", "Πᾶσα πνοή · ἦχος πλ. β΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή"),
-        )
-    ),
-    *(
-        AttachmentRule(
-            "orthros",
-            _anchor,
-            f"papline-ephesios-{_tag}-ainoi-stich-private-draft",
-            weekly_tone=_tone,
-            weekdays=(6,),
-            required_text=("Στιχηρὰ Ἀναστάσιμα",),
-            insert_before=True,
-            excluded_text_any=_excluded,
-            digital_title=_stich_title,
-        )
-        for _tone, _tag, _stich_title in (
-            (2, "t2", "Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος β΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή"),
-            (3, "t3", "Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος γ΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή"),
-            (6, "p2", "Αἶνοι · Στιχηρὰ Ἀναστάσιμα · ἦχος πλ. β΄ · Πέτρου Ἐφεσίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή"),
-        )
-        for _anchor, _excluded in (
-            ("ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ", ()),
-            ("Στιχηρὰ Προσόμοια", ("ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ",)),
+        for _tone, _score, _title in (
+            (
+                2,
+                "papline-ephesios-t2-ainoi-full-private-draft",
+                "Αἶνοι · Πασαπνοάρια καὶ στιχηρὰ Ἀναστάσιμα σὲ ἕνα κομμάτι · ἦχος β΄ · Πέτρου Ἐφεσίου (ψηφιακή)",
+            ),
+            (
+                3,
+                "papline-ephesios-t3-ainoi-full-private-draft",
+                "Αἶνοι · Πασαπνοάρια καὶ στιχηρὰ Ἀναστάσιμα σὲ ἕνα κομμάτι · ἦχος γ΄ · Πέτρου Ἐφεσίου (ψηφιακή)",
+            ),
+            (
+                6,
+                "papline-ephesios-p2-ainoi-full-private-draft",
+                "Αἶνοι · Πασαπνοάρια καὶ στιχηρὰ Ἀναστάσιμα σὲ ἕνα κομμάτι · ἦχος πλ. β΄ · Πέτρου Ἐφεσίου (ψηφιακή)",
+            ),
+            (
+                7,
+                "papline-ephesios-gr-ainoi-full-private-draft",
+                "Αἶνοι · Πασαπνοάρια καὶ στιχηρὰ Ἀναστάσιμα σὲ ἕνα κομμάτι · ἦχος βαρύς · Πέτρου Ἐφεσίου (ψηφιακή)",
+            ),
+            (
+                8,
+                "papline-ephesios-p4-ainoi-full-private-draft",
+                "Αἶνοι · Πασαπνοάρια καὶ στιχηρὰ Ἀναστάσιμα σὲ ἕνα κομμάτι · ἦχος πλ. δ΄ · Πέτρου Ἐφεσίου (ψηφιακή)",
+            ),
         )
     ),
     AttachmentRule(
@@ -1562,14 +1521,6 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
     ),
     AttachmentRule(
         "orthros",
-        "αράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.",
-        "papline-doxologia-manuel1-pl1-private-draft",
-        weekly_tone=5,
-        weekdays=(6,),
-        digital_title="Μεγάλη Δοξολογία, ἦχος πλ. α΄ · Μανουὴλ Πρωτοψάλτου (ψηφιακή)",
-    ),
-    AttachmentRule(
-        "orthros",
         "Τὴν Θεοτόκον καὶ Μητέρα τοῦ Φωτός, ἐν ὕμνοις τιμῶντες μεγαλύνωμεν.",
         "theotokos-katavasies-tone4",
         required_text=(
@@ -1644,6 +1595,16 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         "ότε ἀνοίσουσιν ἐπὶ τὸ θυσιαστήριόν σου μόσχους.",
         "psalm-50-tone2",
         required_text=("Οι Χοροί, ψάλλουν σε ήχο β΄ τον Ν΄ Ψαλμόν, κατ’ αντιφωνίαν",),
+        # The digital setting of the same Psalm (Karamanis, tone 2) replaces
+        # the scanned score whenever the catalogue has it.
+        replaced_by_digital_score="papline-orthros-psalm-50-private-draft",
+    ),
+    AttachmentRule(
+        "orthros",
+        "ότε ἀνοίσουσιν ἐπὶ τὸ θυσιαστήριόν σου μόσχους.",
+        "papline-orthros-psalm-50-private-draft",
+        required_text=("Οι Χοροί, ψάλλουν σε ήχο β΄ τον Ν΄ Ψαλμόν, κατ’ αντιφωνίαν",),
+        digital_title="Πεντηκοστὸς Ψαλμός (Ν΄) · ἦχος β΄ · Ἀθανασίου Καραμάνη (ψηφιακή)",
     ),
     AttachmentRule(
         "orthros",
@@ -1671,6 +1632,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         # It avoids using the weekly tone or an unrelated feast tone.
         required_text=("Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος πλ. δ΄",),
         preceding_text="Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος πλ. δ΄",
+        replaced_by_digital_score="papline-dox-8-lambadarios-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1681,6 +1643,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         # reconstructed local label rather than guessing from the weekday.
         required_text=("Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος α΄",),
         preceding_text="Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος α΄",
+        replaced_by_digital_score="papline-dox-1-lambadarios-private-draft",
     ),
     AttachmentRule(
         "orthros",
@@ -1690,17 +1653,7 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         # tone of the Holy-Fathers Doxastikon earlier in the Ainoi.
         required_text=("Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος β΄",),
         preceding_text="Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος β΄",
-    ),
-    AttachmentRule(
-        "orthros",
-        "αράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.",
-        "papline-doxologia-manuel1-tone4-private-draft",
-        # Sunday only; the tone comes from Melodos' own Doxology selector,
-        # exactly as for the scanned first- and second-tone settings.
-        required_text=("Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος δ΄",),
-        preceding_text="Μουσικό απόσπασμα Μεγάλης Δοξολογίας · Ἦχος δ΄",
-        weekdays=(6,),
-        digital_title="Μεγάλη Δοξολογία, ἦχος δ΄ · Μανουὴλ Πρωτοψάλτου (ψηφιακή)",
+        replaced_by_digital_score="papline-dox-2-lambadarios-private-draft",
     ),
     # Digital Great Doxologies of Petros Lambadarios (papline) in the tone that
     # Melodos' own Doxology selector names; each replaces the scan attached
@@ -1717,9 +1670,72 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         for _tone, _score_id in (
             ("α΄", "papline-dox-1-lambadarios-private-draft"),
             ("β΄", "papline-dox-2-lambadarios-private-draft"),
+            ("γ΄", "papline-dox-3-lambadarios-private-draft"),
+            ("δ΄", "papline-dox-4-lambadarios-private-draft"),
+            ("πλ. α΄", "papline-dox-5-lambadarios-private-draft"),
             ("πλ. β΄", "papline-dox-6-lambadarios-private-draft"),
             ("βαρύς", "papline-dox-7-lambadarios-private-draft"),
             ("πλ. δ΄", "papline-dox-8-lambadarios-private-draft"),
+        )
+    ),
+    # Same settings when Melodos states the tone in a plain rubric instead of
+    # a selector (13/12/2026: «…δηλαδή ήχο γ΄»).  The rubric names the tone
+    # explicitly, so the weekly tone is not used here.
+    *(
+        AttachmentRule(
+            "orthros",
+            "αράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.",
+            _score_id,
+            required_text=(_DOXOLOGY_DAY_INSTRUCTION + _tone,),
+            excluded_text_any=_ALL_DOXOLOGY_SELECTORS,
+            digital_title=f"Μεγάλη Δοξολογία, ἦχος {_tone} · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+        )
+        for _tone, _score_id in (
+            ("α΄", "papline-dox-1-lambadarios-private-draft"),
+            ("β΄", "papline-dox-2-lambadarios-private-draft"),
+            ("γ΄", "papline-dox-3-lambadarios-private-draft"),
+            ("δ΄", "papline-dox-4-lambadarios-private-draft"),
+            ("πλ. α΄", "papline-dox-5-lambadarios-private-draft"),
+            ("πλ. β΄", "papline-dox-6-lambadarios-private-draft"),
+            ("βαρύς", "papline-dox-7-lambadarios-private-draft"),
+            ("πλ. δ΄", "papline-dox-8-lambadarios-private-draft"),
+        )
+    ),
+    # The doxastikon's local tone (τὸ ΤΜΕ) can override the weekly tone.
+    AttachmentRule(
+        "orthros",
+        "αράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.",
+        "papline-dox-6-lambadarios-private-draft",
+        required_text=("Ἦχος πλ β΄",),
+        required_text_any=(_DOXOLOGY_DOXASTIKON_INSTRUCTION,),
+        excluded_text_any=_ALL_DOXOLOGY_SELECTORS,
+        weekdays=(6,),
+        digital_title="Μεγάλη Δοξολογία, ἦχος πλ. β΄ · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+    ),
+    # Fallback for a Sunday whose page has no Doxology selector or tone
+    # rubric at all: every Orthros has the Great Doxology, so it is sung in
+    # the weekly tone.  Any explicit selector/rubric above takes precedence.
+    *(
+        AttachmentRule(
+            "orthros",
+            "αράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.",
+            _score_id,
+            weekly_tone=_tone_number,
+            weekdays=(6,),
+            required_text_any=("ΜΕΓΑΛΗ ΔΟΞΟΛΟΓΙΑ",),
+            excluded_text_any=_ALL_DOXOLOGY_SELECTORS
+            + (_DOXOLOGY_DAY_INSTRUCTION, _DOXOLOGY_DOXASTIKON_INSTRUCTION),
+            digital_title=f"Μεγάλη Δοξολογία, ἦχος {_tone} · Πέτρου Λαμπαδαρίου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+        )
+        for _tone_number, _tone, _score_id in (
+            (1, "α΄", "papline-dox-1-lambadarios-private-draft"),
+            (2, "β΄", "papline-dox-2-lambadarios-private-draft"),
+            (3, "γ΄", "papline-dox-3-lambadarios-private-draft"),
+            (4, "δ΄", "papline-dox-4-lambadarios-private-draft"),
+            (5, "πλ. α΄", "papline-dox-5-lambadarios-private-draft"),
+            (6, "πλ. β΄", "papline-dox-6-lambadarios-private-draft"),
+            (7, "βαρύς", "papline-dox-7-lambadarios-private-draft"),
+            (8, "πλ. δ΄", "papline-dox-8-lambadarios-private-draft"),
         )
     ),
     # Compatibility for a shortened source extract which contains the
@@ -2236,18 +2252,43 @@ _TONE_ATTACHMENT_RULES.extend(
     )
 )
 
-# Digital Anavathmoi of Petros Ephesios (papline.gr), one score per antiphon.
-# They replace the single scanned set of each tone; the antiphons are inserted
-# in order at the Prokeimenon heading.
-_ORTHROS_ANAVATHMOI_DIGITAL: Final[dict[int, tuple[str, tuple[tuple[str, str], ...]]]] = {
-    1: ("t1", (("06", "α΄"), ("07", "β΄"), ("08", "γ΄"))),
-    2: ("t2", (("06", "α΄"), ("07", "β΄"), ("08", "γ΄"))),
-    3: ("t3", (("06", "α΄"), ("07", "β΄"), ("08", "γ΄"))),
-    4: ("t4", (("08", "α΄"), ("09", "β΄"), ("10", "γ΄"))),
-    5: ("p1", (("06", "α΄"), ("07", "β΄"), ("08", "γ΄"))),
-    6: ("p2", (("06", "α΄"), ("07", "β΄"), ("08", "γ΄"))),
-    7: ("gr", (("06", "α΄"), ("07", "β΄"), ("08", "γ΄"))),
-    8: ("p4", (("08", "α΄"), ("09", "β΄"), ("10", "γ΄"), ("11", "δ΄"))),
+# Digital Anavathmoi of Petros Ephesios (papline.gr), one continuous score per
+# tone: all antiphons in the book's order (owner, 2026-12-05).  They replace
+# the single scanned set of each tone and are inserted at the Prokeimenon
+# heading.
+_ORTHROS_ANAVATHMOI_DIGITAL: Final[dict[int, tuple[str, str]]] = {
+    1: (
+        "papline-ephesios-t1-anavathmoi-full-private-draft",
+        "α΄–γ΄",
+    ),
+    2: (
+        "papline-ephesios-t2-anavathmoi-full-private-draft",
+        "α΄–γ΄",
+    ),
+    3: (
+        "papline-ephesios-t3-anavathmoi-full-private-draft",
+        "α΄–γ΄",
+    ),
+    4: (
+        "papline-ephesios-t4-anavathmoi-full-private-draft",
+        "α΄–γ΄",
+    ),
+    5: (
+        "papline-ephesios-p1-anavathmoi-full-private-draft",
+        "α΄–γ΄",
+    ),
+    6: (
+        "papline-ephesios-p2-anavathmoi-full-private-draft",
+        "α΄–γ΄",
+    ),
+    7: (
+        "papline-ephesios-gr-anavathmoi-full-private-draft",
+        "α΄–γ΄",
+    ),
+    8: (
+        "papline-ephesios-p4-anavathmoi-full-private-draft",
+        "α΄–δ΄",
+    ),
 }
 
 # These rules are intentionally tied to headings supplied by Melodos.  Thus a
@@ -2318,11 +2359,9 @@ for _tone, _context in _ORTHROS_TONE_CONTEXT.items():
                 # Melodos is therefore required before adding this scan.
                 required_text=("Ἐν συνεχεία ψάλλονται τά Ἀναστάσιμα εὐλογητάρια.",),
                 insert_before=True,
-                # The digital antiphons of the same tone replace this scan.
-                replaced_by_digital_score=(
-                    f"papline-ephesios-{_ORTHROS_ANAVATHMOI_DIGITAL[_tone][0]}"
-                    f"-anavathmoi-{_ORTHROS_ANAVATHMOI_DIGITAL[_tone][1][0][0]}-private-draft"
-                ),
+                # The digital setting of the same tone (one continuous score
+                # with all antiphons) replaces this scan.
+                replaced_by_digital_score=_ORTHROS_ANAVATHMOI_DIGITAL[_tone][0],
             ),
             AttachmentRule(
                 "orthros",
@@ -2353,18 +2392,18 @@ PILOT_RULES += tuple(
     AttachmentRule(
         "orthros",
         "Προκείμενον",
-        f"papline-ephesios-{_tag}-anavathmoi-{_number}-private-draft",
+        _ORTHROS_ANAVATHMOI_DIGITAL[_tone][0],
         weekly_tone=_tone,
         weekdays=(6,),
         required_text=("Ἐν συνεχεία ψάλλονται τά Ἀναστάσιμα εὐλογητάρια.",),
         insert_before=True,
         digital_title=(
-            f"Οἱ Ἀναβαθμοί, ἀντίφωνον {_greek} · ἦχος "
-            f"{_ORTHROS_TONE_LABELS[_tone]} · Πέτρου Ἐφεσίου (ψηφιακή)"
+            f"Οἱ Ἀναβαθμοί, ἀντίφωνα {_ORTHROS_ANAVATHMOI_DIGITAL[_tone][1]} "
+            f"σὲ ἕνα συνεχὲς κομμάτι · ἦχος {_ORTHROS_TONE_LABELS[_tone]} · "
+            "Πέτρου Ἐφεσίου (ψηφιακή)"
         ),
     )
-    for _tone, (_tag, _antiphons) in _ORTHROS_ANAVATHMOI_DIGITAL.items()
-    for _number, _greek in _antiphons
+    for _tone in _ORTHROS_ANAVATHMOI_DIGITAL
 )
 
 # Digital resurrectional Canons of tone 2 (Papadopoulos, papline.gr), PDF

@@ -313,13 +313,10 @@ class AnastasimatarionTests(unittest.TestCase):
             '<span class="ar">Π</span>αράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.<br>'
             '<span class="ar">Ἅ</span>γιος ὁ Θεός.<br>Σήμερον σωτηρία τῷ κόσμῳ γέγονεν.'
         )
-        score_id = "papline-doxologia-manuel1-tone4-private-draft"
-        # Never attached until the catalogue reports the score as verified,
-        # and never on a weekday.
+        score_id = "papline-dox-4-lambadarios-private-draft"
+        # Never attached until the catalogue reports the score as verified.
         self.assertEqual(enrich_service_html(date(2026, 10, 25), "orthros", source).attachment_count, 0)
         verified = {score_id}
-        weekday = enrich_service_html(date(2026, 10, 26), "orthros", source, verified_digital_scores=verified)
-        self.assertEqual(weekday.attachment_count, 0)
         result = enrich_service_html(date(2026, 10, 25), "orthros", source, verified_digital_scores=verified)
 
         self.assertEqual(result.attachment_count, 1)
@@ -1031,6 +1028,160 @@ class AnastasimatarionTests(unittest.TestCase):
 
         self.assertNotIn("papline-orthros-t2-canon-ode-1", result.html)
         self.assertNotIn("papline-orthros-t2-canon-ode-3", result.html)
+
+    def test_sunday_evlogitaria_use_the_short_kountiadou_setting(self):
+        ending = "λληλούϊα, Ἀλληλούϊα, Ἀλληλούϊα. Δόξα σοὶ ὁ Θεός.<br>"
+        source = (
+            "Ἐν συνεχεία ψάλλονται τά Ἀναστάσιμα εὐλογητάρια.<br>"
+            + ending * 3
+            + "Ἡ Ὑπακοή"
+        )
+        score = "papline-orthros-evlogitaria-short-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 13),
+            "orthros",
+            source,
+            verified_digital_scores={score},
+            unreviewed_digital_scores={score},
+        )
+
+        self.assertEqual(result.attachment_count, 1)
+        self.assertIn(f'data-music-piece="{score}"', result.html)
+        self.assertIn("Ἀναστάσιμα Εὐλογητάρια (σύντομα)", result.html)
+        self.assertNotIn('data-music-piece="resurrectional-evlogitaria"', result.html)
+        self.assertLess(result.html.rindex("Δόξα σοὶ ὁ Θεός"), result.html.index(score))
+        self.assertLess(result.html.index(score), result.html.index("Ἡ Ὑπακοή"))
+
+    def test_merged_sunday_anavathmoi_attach_as_one_piece_per_tone(self):
+        source = (
+            "Ήχος εβδομάδος γ΄.<br>"
+            "Ἐν συνεχεία ψάλλονται τά Ἀναστάσιμα εὐλογητάρια.<br>"
+            "Προκείμενον Ἦχος γ΄<br>"
+        )
+        score = "papline-ephesios-t3-anavathmoi-full-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 13),
+            "orthros",
+            source,
+            verified_digital_scores={score},
+            unreviewed_digital_scores={score},
+        )
+
+        self.assertEqual(result.attachment_count, 1)
+        self.assertIn(f'data-music-piece="{score}"', result.html)
+        self.assertIn("Οἱ Ἀναβαθμοί, ἀντίφωνα α΄–γ΄ σὲ ἕνα συνεχὲς κομμάτι", result.html)
+        self.assertNotIn('data-music-piece="tone3-anavathmoi"', result.html)
+        self.assertNotIn("papline-ephesios-t3-anavathmoi-06-private-draft", result.html)
+        self.assertLess(result.html.index(score), result.html.index("Προκείμενον"))
+
+    def test_merged_sunday_ainoi_attach_as_one_piece_per_tone(self):
+        source = (
+            "Ήχος εβδομάδος γ΄.<br>"
+            "Στιχηρὰ Ἀναστάσιμα Ἦχος γ΄<br>"
+            "Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον.<br>"
+            "Σοὶ πρέπει ὕμνος τῶ Θεῷ.<br>"
+            "Αἰνεῖτε αὐτὸν ἐν τυμπάνῳ καὶ χορῷ.<br>"
+            "Σοὶ πρέπει ὕμνος τῶ Θεῷ.<br>"
+            "ΔΟΞΑΣΤΙΚΟΝ ΕΩΘΙΝΟΝ"
+        )
+        score = "papline-ephesios-t3-ainoi-full-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 13),
+            "orthros",
+            source,
+            verified_digital_scores={score},
+            unreviewed_digital_scores={score},
+        )
+
+        self.assertEqual(result.attachment_count, 1)
+        self.assertIn(f'data-music-piece="{score}"', result.html)
+        self.assertIn("Πασαπνοάρια καὶ στιχηρὰ Ἀναστάσιμα σὲ ἕνα κομμάτι", result.html)
+        self.assertNotIn('data-music-piece="tone3-ainoi"', result.html)
+        self.assertNotIn("papline-ephesios-t3-ainoi-stich-private-draft", result.html)
+        self.assertLess(result.html.index(score), result.html.index("ΔΟΞΑΣΤΙΚΟΝ"))
+
+    def test_third_fourth_and_plagal_first_doxologies_use_digital_settings(self):
+        for tone, score in (
+            ("γ΄", "papline-dox-3-lambadarios-private-draft"),
+            ("δ΄", "papline-dox-4-lambadarios-private-draft"),
+            ("πλ. α΄", "papline-dox-5-lambadarios-private-draft"),
+        ):
+            with self.subTest(tone=tone):
+                source = (
+                    '<span class="melodos-audio-context">Μουσικό απόσπασμα Μεγάλης '
+                    f'Δοξολογίας · Ἦχος {tone}</span><br>'
+                    "Παράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.<br>"
+                    "Σήμερον σωτηρία τῷ κόσμῳ γέγονεν."
+                )
+                result = enrich_service_html(
+                    date(2026, 12, 13), "orthros", source, verified_digital_scores={score}
+                )
+
+                self.assertEqual(result.attachment_count, 1)
+                self.assertIn(f'data-music-piece="{score}"', result.html)
+                self.assertLess(result.html.index("αράτεινον"), result.html.index(score))
+                self.assertLess(result.html.index(score), result.html.index("Σήμερον σωτηρία"))
+
+    def test_sunday_doxology_rubric_without_selector_uses_its_named_tone(self):
+        source = (
+            "Ήχος εβδομάδος α΄.<br>"
+            "η δοξολογία σήμερα ψάλλεται στην ήχο της ημέρας δηλαδή ήχο γ΄.<br>"
+            "ΜΕΓΑΛΗ ΔΟΞΟΛΟΓΙΑ<br>"
+            "Παράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.<br>"
+            "Σήμερον σωτηρία τῷ κόσμῳ γέγονεν."
+        )
+        score = "papline-dox-3-lambadarios-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 13), "orthros", source, verified_digital_scores={score}
+        )
+
+        self.assertEqual(result.attachment_count, 1)
+        self.assertIn(f'data-music-piece="{score}"', result.html)
+        self.assertLess(result.html.index("αράτεινον"), result.html.index(score))
+        self.assertLess(result.html.index(score), result.html.index("Σήμερον σωτηρία"))
+
+    def test_sunday_doxology_falls_back_to_the_weekly_tone(self):
+        source = (
+            "Ήχος εβδομάδος γ΄.<br>"
+            "ΜΕΓΑΛΗ ΔΟΞΟΛΟΓΙΑ<br>"
+            "Παράτεινον τὸ ἔλεός σου τοὶς γινώσκουσί σε.<br>"
+            "Σήμερον σωτηρία τῷ κόσμῳ γέγονεν."
+        )
+        score = "papline-dox-3-lambadarios-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 13), "orthros", source, verified_digital_scores={score}
+        )
+        weekday = enrich_service_html(
+            date(2026, 12, 14), "orthros", source, verified_digital_scores={score}
+        )
+
+        self.assertEqual(result.attachment_count, 1)
+        self.assertIn(f'data-music-piece="{score}"', result.html)
+        self.assertEqual(weekday.attachment_count, 0)
+        self.assertNotIn(score, weekday.html)
+
+    def test_psalm_50_prefers_the_digital_karamanis_setting(self):
+        source = (
+            "Οι Χοροί, ψάλλουν σε ήχο β΄ τον Ν΄ Ψαλμόν, κατ’ αντιφωνίαν<br>"
+            "Ἐλέησόν με, ὁ Θεός.<br>"
+            "Τότε ἀνοίσουσιν ἐπὶ τὸ θυσιαστήριόν σου μόσχους.<br>"
+            "Δόξα Πατρί"
+        )
+        score = "papline-orthros-psalm-50-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 13),
+            "orthros",
+            source,
+            verified_digital_scores={score},
+            unreviewed_digital_scores={score},
+        )
+
+        self.assertEqual(result.attachment_count, 1)
+        self.assertIn(f'data-music-piece="{score}"', result.html)
+        self.assertIn("Πεντηκοστὸς Ψαλμός (Ν΄)", result.html)
+        self.assertNotIn('data-music-piece="psalm-50-tone2"', result.html)
+        self.assertLess(result.html.index("μόσχους"), result.html.index(score))
+        self.assertLess(result.html.index(score), result.html.index("Δόξα Πατρί"))
 
     def test_weekday_prokeimenon_does_not_receive_sunday_anavathmoi(self):
         source = "Ήχος εβδομάδος Βαρύς.<br>Προκείμενον Ἦχος βαρύς<br>Καθημερινός Όρθρος"

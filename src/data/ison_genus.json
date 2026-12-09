@@ -1366,5 +1366,77 @@
   "papline-orthros-t2-canon-ode-3-private-draft": {
     "genus": "soft-chromatic",
     "start": "Vou"
+  },
+  "papline-orthros-evlogitaria-short-private-draft": {
+    "genus": "diatonic",
+    "start": "Ke"
+  },
+  "papline-ephesios-t1-anavathmoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Pa"
+  },
+  "papline-ephesios-t2-anavathmoi-full-private-draft": {
+    "genus": "soft-chromatic",
+    "start": "Vou"
+  },
+  "papline-ephesios-t3-anavathmoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
+  },
+  "papline-ephesios-t4-anavathmoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Vou"
+  },
+  "papline-ephesios-p1-anavathmoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Ke"
+  },
+  "papline-ephesios-p2-anavathmoi-full-private-draft": {
+    "genus": "soft-chromatic",
+    "start": "Thi"
+  },
+  "papline-ephesios-gr-anavathmoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
+  },
+  "papline-ephesios-p4-anavathmoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Ni"
+  },
+  "papline-ephesios-t2-ainoi-full-private-draft": {
+    "genus": "soft-chromatic",
+    "start": "Thi"
+  },
+  "papline-ephesios-t3-ainoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
+  },
+  "papline-ephesios-p2-ainoi-full-private-draft": {
+    "genus": "soft-chromatic",
+    "start": "Pa"
+  },
+  "papline-ephesios-gr-ainoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
+  },
+  "papline-ephesios-p4-ainoi-full-private-draft": {
+    "genus": "diatonic",
+    "start": "Ni"
+  },
+  "papline-dox-3-lambadarios-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
+  },
+  "papline-dox-4-lambadarios-private-draft": {
+    "genus": "diatonic",
+    "start": "Vou"
+  },
+  "papline-dox-5-lambadarios-private-draft": {
+    "genus": "diatonic",
+    "start": "Ke"
+  },
+  "papline-orthros-psalm-50-private-draft": {
+    "genus": "soft-chromatic",
+    "start": "Thi"
   }
 }
