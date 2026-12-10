@@ -509,6 +509,71 @@ class AnastasimatarionTests(unittest.TestCase):
         for score_id in ids:
             self.assertNotIn(score_id, result.html)
 
+    def test_tone3_liturgy_uses_the_merged_digital_score_and_hides_the_duplicate_scans(self):
+        sanctus = (
+            "Ἅγιος, ἅγιος, ἅγιος Κύριος Σαβαώθ· πλήρης ὁ οὐρανὸς καὶ ἡ γῆ "
+            "τῆς δόξης σου, ὡσαννὰ ἐν τοῖς ὑψίστοις. Εὐλογημένος ὁ ἐρχόμενος "
+            "ἐν ὀνόματι Κυρίου. Ὡσαννὰ ὁ ἐν τοῖς ὑψίστοις."
+        )
+        axion = (
+            "Ἄξιόν ἐστιν ὡς ἀληθῶς μακαρίζειν σε τὴν Θεοτόκον, τὴν "
+            "ἀειμακάριστον καὶ παναμώμητον καὶ μητέρα τοῦ Θεοῦ ἡμῶν. Τὴν "
+            "τιμιωτέραν τῶν Χερουβεὶμ καὶ ἐνδοξοτέραν ἀσυγκρίτως τῶν Σεραφείμ· "
+            "τὴν ἀδιαφθόρως Θεὸν Λόγον τεκοῦσαν, τὴν ὄντως Θεοτόκον, σὲ μεγαλύνομεν."
+        )
+        source = (
+            "Ήχος εβδομάδος γ΄.<br>"
+            "το Χερουβικό, τα Λειτουργικά και το Κοινωνικό σήμερα, "
+            "ψάλλονται στον κύριο ήχο της ημέρας, ήχο γ΄.<br>"
+            "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες.<br>"
+            "Χριστιανὰ τὰ τέλη τῆς ζωῆς ἡμῶν.<br>Παράσχου Κύριε.<br>"
+            "Πατέρα, Υἱὸν καὶ Ἅγιον Πνεῦμα, Τριάδα ὁμοούσιον καὶ ἀχώριστον.<br>"
+            + sanctus + "<br>"
+            "Σὲ ὑμνοῦμεν, σὲ εὐλογοῦμεν, σοὶ εὐχαριστοῦμεν, Κύριε, καὶ δεόμεθά σου, "
+            "ὁ Θεὸς ἡμῶν.<br>" + axion + "<br>"
+            "Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν.<br>Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν"
+        )
+        ids = {
+            "papline-lit3-litourgika-private-draft",
+            "papline-cher-t3-dositheos-private-draft",
+            "papline-koin-t3-dositheos-private-draft",
+        }
+        scans = {
+            "litourgia-tone-3-cherouvikon",
+            "litourgia-tone-3-kyrie-paraschou",
+            "litourgia-patera-pandekti",
+            "litourgia-tone-3-axion-estin",
+            "litourgia-tone-3-koinonikon",
+        }
+        without_digital = enrich_service_html(date(2026, 12, 13), "litourgia", source)
+        for scan_id in scans:
+            self.assertIn(f'data-music-piece="{scan_id}"', without_digital.html)
+
+        result = enrich_service_html(
+            date(2026, 12, 13), "litourgia", source, verified_digital_scores=ids
+        )
+        for score_id in ids:
+            self.assertIn(f'data-music-piece="{score_id}"', result.html)
+            self.assertEqual(result.html.count(f'data-music-piece="{score_id}"'), 1)
+        for scan_id in scans:
+            self.assertNotIn(f'data-music-piece="{scan_id}"', result.html)
+        # The merged score does not contain the Sanctus or «Σὲ ὑμνοῦμεν».
+        self.assertIn('data-music-piece="litourgia-tone-3-axion-kai-dikaion"', result.html)
+        self.assertIn('data-music-piece="litourgia-tone-3-amin-se-ymnoumen"', result.html)
+
+        # A tone-2 day keeps the generic «Πατέρα» scan even when the tone-3
+        # merged score is installed: the suppression is local-tone specific.
+        tone2 = (
+            "Ήχος εβδομάδος β΄.<br>Σήμερα, απλή Τρίτη, ψάλλονται σε ήχο β΄.<br>"
+            "Χριστιανὰ τὰ τέλη τῆς ζωῆς ἡμῶν.<br>Παράσχου Κύριε.<br>"
+            "Πατέρα, Υἱὸν καὶ Ἅγιον Πνεῦμα, Τριάδα ὁμοούσιον καὶ ἀχώριστον.<br>"
+            "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες"
+        )
+        result = enrich_service_html(
+            date(2026, 12, 15), "litourgia", tone2, verified_digital_scores=ids
+        )
+        self.assertIn('data-music-piece="litourgia-patera-pandekti"', result.html)
+
     def test_plagal_second_liturgy_digital_scores_replace_the_scans(self):
         page = Path(
             "/tmp/kihem-cache/melodos/"

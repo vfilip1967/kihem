@@ -1438,5 +1438,17 @@
   "papline-orthros-psalm-50-private-draft": {
     "genus": "soft-chromatic",
     "start": "Thi"
+  },
+  "papline-lit3-litourgika-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
+  },
+  "papline-cher-t3-dositheos-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
+  },
+  "papline-koin-t3-dositheos-private-draft": {
+    "genus": "diatonic",
+    "start": "Ga"
   }
 }

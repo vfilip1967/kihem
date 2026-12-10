@@ -210,6 +210,10 @@ class AttachmentRule:
     # whenever that digital score is available, so the same hymn is not shown
     # twice with two different anchors.
     replaced_by_digital_score: str | None = None
+    # Optional local-tone signal for the suppression above.  The tone-3
+    # Litourgika are one merged score anchored at «Παράσχου», so the generic
+    # «Πατέρα» scan must be hidden only on a tone-3 day, not on every day.
+    replaced_by_digital_score_text: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1898,6 +1902,13 @@ PILOT_RULES: Final[tuple[AttachmentRule, ...]] = (
         "litourgia",
         "Πατέρα, Υἱὸν καὶ Ἅγιον Πνεῦμα, Τριάδα ὁμοούσιον καὶ ἀχώριστον.",
         "litourgia-patera-pandekti",
+        # On a tone-3 day the merged digital Litourgika already contain this
+        # hymn, so the generic scan would duplicate it.
+        replaced_by_digital_score="papline-lit3-litourgika-private-draft",
+        replaced_by_digital_score_text=(
+            "ψάλλονται σε ήχο γ΄",
+            "ψάλλονται στον κύριο ήχο της ημέρας, ήχο γ΄",
+        ),
     ),
     AttachmentRule(
         "litourgia",
@@ -2129,6 +2140,10 @@ for _tone, _requirements in _TONE_REQUIREMENTS.items():
                 f"litourgia-tone-{_tone}-axion-estin",
                 required_text_any=_requirements,
                 excluded_text_any=("ψάλλονται σε ήχο δ΄ άγια",) if _tone == 4 else (),
+                # The tone-3 merged Litourgika already contain «Ἄξιόν ἐστιν».
+                replaced_by_digital_score=(
+                    "papline-lit3-litourgika-private-draft" if _tone == 3 else None
+                ),
             ),
             AttachmentRule(
                 "litourgia",
@@ -2640,6 +2655,29 @@ _LITURGY_DIGITAL_DRAFTS: Final[
             (6,),
         ),
     ),
+    3: (
+        (
+            "Παράσχου Κύριε.",
+            "papline-lit3-litourgika-private-draft",
+            "Κύριε ἐλέησον, Παράσχου, Πατέρα Υἱὸν καὶ Ἅγιον Πνεῦμα, Ἄξιόν ἐστιν · ἦχος γ΄ · Βασιλείου Νικολαΐδου καὶ Γρηγορίου Πρωτοψάλτου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+            "Χριστιανὰ τὰ τέλη τῆς ζωῆς ἡμῶν",
+            (),
+        ),
+        (
+            "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες",
+            "papline-cher-t3-dositheos-private-draft",
+            "Χερουβικὸν · ἦχος γ΄ · Δοσιθέου Κατουνακιώτου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+            None,
+            (),
+        ),
+        (
+            "Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν",
+            "papline-koin-t3-dositheos-private-draft",
+            "Κοινωνικὸν «Αἰνεῖτε» · ἦχος γ΄ · Δοσιθέου Κατουνακιώτου (ψηφιακή) · πρόχειρη αυτόματη μεταγραφή",
+            "Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν",
+            (6,),
+        ),
+    ),
     6: (
         (
             "Παράσχου Κύριε.",
@@ -3145,6 +3183,12 @@ def enrich_service_html(
     for rule in rules:
         if rule.replaced_by_digital_score is not None and (
             rule.replaced_by_digital_score in verified_digital_scores
+        ) and (
+            not rule.replaced_by_digital_score_text
+            or any(
+                _normalized(signal) in normalized_document
+                for signal in rule.replaced_by_digital_score_text
+            )
         ):
             # The digital setting of this same hymn takes the place of the
             # scan, even though the two are matched at different anchors.
