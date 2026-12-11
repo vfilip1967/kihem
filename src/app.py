@@ -110,12 +110,36 @@ def _neanes_prefetch_assets(neanes_dir: str) -> tuple[str, ...]:
     return result
 
 
+_NEANES_SPEED_PARAM = """<script>
+/* A service page can hold several players and they share this origin's
+   storage, so whichever frame wrote its speed last used to hand it to the
+   others.  The score page states its own tempo in the URL; merge it into the
+   saved audio options as this player reads them, before the app starts. */
+(() => {
+  const requested = Number(new URLSearchParams(window.location.search).get('speed'));
+  if (!(requested >= 0.1 && requested <= 3)) return;
+  const read = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (key) {
+    const stored = read.call(this, key);
+    if (key !== 'audioOptionsDefault') return stored;
+    try {
+      const options = stored ? JSON.parse(stored) : {};
+      options.speed = requested;
+      return JSON.stringify(options);
+    } catch (error) { return stored; }
+  };
+})();
+</script>"""
+
+
 def _neanes_without_pwa(filename: str, content: str) -> str:
     if filename.endswith(".js"):
         content = _neanes_reader_fonts(content)
     if filename == "index.html":
         content = re.sub(r'<link rel="manifest"[^>]*>', "", content)
         content = re.sub(r'<script id="vite-plugin-pwa:register-sw"[^>]*></script>', _NEANES_SW_UNREGISTER, content)
+        if "<head>" in content:
+            content = content.replace("<head>", "<head>" + _NEANES_SPEED_PARAM, 1)
     return content
 
 

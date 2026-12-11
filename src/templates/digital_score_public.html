@@ -195,7 +195,21 @@
           })();
         </script>
 {% include "_neanes_isolate.html" %}
-        <iframe id="neanes-player" class="neanes-player" src="{{ neanes_url }}" title="Neanes player για {{ score.incipit }}" allow="autoplay"></iframe>
+        <iframe id="neanes-player" class="neanes-player" src="{{ neanes_url }}?speed={{ score.playback_speed }}" title="Neanes player για {{ score.incipit }}" allow="autoplay"></iframe>
+        <script>
+          /* This page's own tempo (a saved per-score choice may differ from the
+             catalogue default) travels in the URL, so several players on a
+             service page cannot overwrite one another's speed. */
+          (() => {
+            const player = document.getElementById('neanes-player');
+            const speed = window.kihemPlaybackSpeed;
+            if (!player || !(speed >= 0.1 && speed <= 3)) return;
+            const url = new URL(player.src);
+            if (Number(url.searchParams.get('speed')) === speed) return;
+            url.searchParams.set('speed', String(speed));
+            player.src = url.toString();
+          })();
+        </script>
 {% include "_neanes_practice.html" %}
 {% include "_neanes_pitch_colors.html" %}
         <script>

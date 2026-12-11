@@ -34,6 +34,16 @@ class NeanesDeliveryTests(unittest.TestCase):
         self.assertIn("unregister", served)
         self.assertIn("registration.unregister()", _NEANES_SW_KILL_SWITCH)
 
+    def test_index_merges_the_score_speed_from_the_url(self):
+        index = '<html><head><script type="module" src="/x/app.js"></script></head></html>'
+        served = _neanes_without_pwa("index.html", index)
+        self.assertIn("new URLSearchParams(window.location.search).get('speed')", served)
+        self.assertIn("Storage.prototype.getItem", served)
+        # The override must run before the application module reads its options.
+        self.assertLess(served.index("Storage.prototype.getItem"), served.index('type="module"'))
+        # Only the index document is touched.
+        self.assertEqual(_neanes_without_pwa("other.html", index), index)
+
     def test_hashed_assets_are_cached_for_a_year(self):
         self.assertIn("immutable", _neanes_asset_cache("assets/Home-BuM86A6u.js"))
         self.assertNotIn("immutable", _neanes_asset_cache("index.html"))

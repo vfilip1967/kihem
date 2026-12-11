@@ -286,6 +286,11 @@ class AppTests(unittest.TestCase):
         self.assertIn('id="speed-select"', public_score.get_data(as_text=True))
         self.assertIn('"kihem-speed-verified-score"', public_score.get_data(as_text=True))
         self.assertIn("const fallback = 1.0;", public_score.get_data(as_text=True))
+        self.assertIn("window.kihemPlaybackSpeed", public_score.get_data(as_text=True))
+        # Each player states its own tempo in the URL; otherwise a service page
+        # with several players lets the last frame's speed leak into the others.
+        self.assertIn("neanes/app/?speed=1.0", public_score.get_data(as_text=True))
+        self.assertIn("url.searchParams.set('speed'", public_score.get_data(as_text=True))
         self.assertIn('id="practice-play"', public_score.get_data(as_text=True))
         self.assertIn('id="pitch-colors-toggle"', public_score.get_data(as_text=True))
         self.assertIn("key.startsWith('workspace-')", public_score.get_data(as_text=True))
@@ -339,6 +344,8 @@ class AppTests(unittest.TestCase):
         playback_html = playback.get_data(as_text=True)
         self.assertIn('/kihem/review/neanes/app/', playback_html)
         self.assertIn('/kihem/review/digital-scores/draft-score/asset/byzx', playback_html)
+        self.assertIn("/kihem/review/neanes/app/?speed=1.0", playback_html)
+        self.assertIn("window.kihemPlaybackSpeed", playback_html)
         self.assertIn("reclaimReaderWidth", playback_html)
         self.assertIn("useNeanesPageWidth", playback_html)
         self.assertIn("kihem-neanes-reader-mode", playback_html)
