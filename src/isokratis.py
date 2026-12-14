@@ -323,6 +323,8 @@ _NUMBERED_FILE = re.compile(r"^(\d+)\.mp3$", re.IGNORECASE)
 # exact filenames here rather than exposing every uploaded MP3: uploads also
 # contain old numbered trials and duplicate takes.  The listed order is the
 # playlist order, and its first track is the automatic selection for a tone.
+# One deliberate exception (2026-12-14): in plagal second tone the Anavathmoi
+# come first as the most representative model of the mode.
 _PROSOMIA_CATALOG: tuple[tuple[str, str, str], ...] = (
     ("1", "Οὐρανίων ταγμάτων", "1-ouraniwn.mp3"),
     ("1", "Τοῦ λίθου σφραγισθέντος", "1-lithos.mp3"),
@@ -365,11 +367,11 @@ _PROSOMIA_CATALOG: tuple[tuple[str, str, str], ...] = (
     ("5", "Χαίρεις ασκητικών αληθώς", "5-χαίρεις ασκητικών αληθώς.mp3"),
     ("5", "Τον συνάναρχον Λόγον Πατρί", "5-τον συνάναρχον λόγον πατρί.mp3"),
     ("5", "Κανόνες πλ. Α΄ και Τελώνου–Φαρισαίου", "5-κανόνες πλ. Α και Τελώνου Φαρισαίου.m4a"),
+    ("6", "Αναβαθμοί πλ. β΄", "6-αναβαθμοί πλ β.mp3"),
     ("6", "Θεός Κύριος–Καθίσματα", "ηχος_πλ.β_θεος_κυριος.m4a"),
     ("6", "Αγγελικαί Δυνάμεις", "6-αγγελικαί δυνάμεις .mp3"),
     ("6", "Όλην αποθέμενοι εν ουρανοίς", "6-ολην αποθέμενοι εν ουρανοίς.mp3"),
     ("6", "Τριήμερος ανέστης Χριστέ", "6-τριήμερος Ανέστης Χριστέ.mp3"),
-    ("6", "Αναβαθμοί πλ. β΄", "6-αναβαθμοί πλ β.mp3"),
     ("7", "Αναβαθμοί βαρέως ήχου (Θρασύβουλος Στανίτσας)", "7-αναβαθμοί-βαρέως.m4a"),
     ("7", "Κατέλυσας τω Σταυρώ σου τον θάνατο", "7-κατέλυσας τω Σταυρώ Σου τον θάνατο.mp3"),
     ("8", "Ο εν Εδέμ παράδεισος", "8-ο εν Εδέμ παράδεισος .mp3"),
