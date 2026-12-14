@@ -131,7 +131,7 @@ class AppTests(unittest.TestCase):
         self.assertIn('data-semitone-up aria-label="Αύξηση ημιτονίου">+6', text)
         self.assertIn("Οὐρανίων ταγμάτων", text)
         self.assertIn('data-ison-url-template="isokratis/ison/__number__.mp3"', text)
-        self.assertIn('value="isokratis/prosomia/1-ouraniwn.mp3"', text)
+        self.assertIn('value="isokratis/prosomia/1-ouraniwn.mp3?v=', text)
         self.assertIn("prosomiaGroup.addEventListener('change', () => setTracks(true))", text)
         self.assertNotIn("not-for-web.pdf", text)
         self.assertIn("melodos-audio?url=", text)

@@ -399,7 +399,10 @@ def create_app(config: dict | None = None) -> Flask:
                     "tracks": tuple(
                         {
                             "label": track.label,
-                            "url": f"isokratis/prosomia/{quote(track.filename, safe='')}",
+                            "url": (
+                                f"isokratis/prosomia/{quote(track.filename, safe='')}"
+                                f"?v={media_library.prosomia_path(track.filename).stat().st_mtime_ns}"
+                            ),
                         }
                         for track in tracks
                     ),
