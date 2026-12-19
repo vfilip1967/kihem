@@ -420,7 +420,16 @@ papline (40 καταχωρίσεις, 7469 νότες, 440 σημάδια): η �
   η πρώτη επίσκεψη προγραμματίζει μία ερμηνεία ανά μοναδικό ανάγνωσμα από το `gpt-5.6-luna`
    στο παρασκήνιο (`reasoning.effort: none`, `store: false`), ώστε να μη
    δεσμεύεται η σελίδα, και την κρατά στο
-   `KIHEM_CACHE_DIR/scripture-interpretations`. Κάθε επόμενη επίσκεψη διαβάζει
+   `KIHEM_CACHE_DIR/scripture-interpretations`. Εναλλακτικά, με
+   `KIHEM_INTERPRETATION_PROVIDER=claude-cli` (ή αυτόματα όταν το μοντέλο
+   αρχίζει από `claude-`), η ερμηνεία παράγεται μέσω του τοπικού Claude Code
+   CLI (`KIHEM_CLAUDE_CLI`, αλλιώς `claude` στο PATH ή
+   `~/.local/bin/claude`) με συνδρομή Claude Pro/Max και χωρίς API key· στο
+   επάνω μέρος του CLI καλείται `claude --print --model <μοντέλο>
+   --output-format json --no-session-persistence --tools "" --safe-mode`.
+   Η παραγωγική υπηρεσία χρησιμοποιεί `KIHEM_INTERPRETATION_PROVIDER=claude-cli`
+   και `KIHEM_INTERPRETATION_MODEL=claude-haiku-5-5` (Claude Haiku 5.5).
+   Κάθε επόμενη επίσκεψη διαβάζει
    μόνο το τοπικό JSON cache και το εμφανίζει αμέσως μετά το ανάγνωσμα.
    Στις ημέρες με πρόσθετες προαιρετικές αναγνώσεις ερμηνεύεται μόνο ο πρώτος
    Απόστολος και το πρώτο Ευαγγέλιο. Τα δύο αυτά αναγνώσματα έχουν πάντοτε
@@ -439,8 +448,12 @@ papline (40 καταχωρίσεις, 7469 νότες, 440 σημάδια): η �
    περνά από έλεγχο παραθέσεων ως προς το αρχαίο κείμενο του Μελωδού.
 
 Για αλλαγή μοντέλου χωρίς μεταβολή κώδικα ορίζεται η
-`KIHEM_INTERPRETATION_MODEL` (προεπιλογή: `gpt-5.6-luna`). Χωρίς `OPENROUTER_API_KEY`/`OPENAI_API_KEY`
-η υπόλοιπη σελίδα λειτουργεί κανονικά και δεν γίνεται εξωτερική κλήση.
+`KIHEM_INTERPRETATION_MODEL` (προεπιλογή: `gpt-5.6-luna`), καθώς και η
+`KIHEM_INTERPRETATION_PROVIDER` (`claude-cli` για το Claude Code CLI με
+συνδρομή) και η `KIHEM_CLAUDE_CLI` (διαδρομή εκτελέσιμου CLI). Χωρίς
+`OPENROUTER_API_KEY`/`OPENAI_API_KEY` σε λειτουργία `claude-cli`, ή χωρίς
+διαθέσιμο Claude CLI, η υπόλοιπη σελίδα λειτουργεί κανονικά και δεν γίνεται
+εξωτερική κλήση.
 
 Οι αναστάσιμοι Αναβαθμοί εντίθενται μόνο όταν ο Μελωδός δηλώνει και το
 κυριακάτικο αναστάσιμο πλαίσιο («Ἐν συνεχεία ψάλλονται τά Ἀναστάσιμα

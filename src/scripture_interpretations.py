@@ -8,6 +8,8 @@ import json
 import logging
 import os
 import re
+import shutil
+import subprocess
 import tempfile
 import unicodedata
 from contextlib import contextmanager
@@ -30,7 +32,26 @@ DEFAULT_MODEL = "gpt-5.6-luna"
 # messages, particularly for long Gospel passages, were truncated by an
 # earlier over-broad Alleluia detector, or missed an unlabelled Orthros Gospel.
 CACHE_VERSION = 5
+CLAUDE_CLI_TIMEOUT = 240
 logger = logging.getLogger(__name__)
+
+
+def _find_claude_cli(configured: str | None = None) -> str | None:
+    """Locate the Claude Code CLI binary without requiring it on service PATH."""
+    candidates = (
+        configured,
+        os.environ.get("KIHEM_CLAUDE_CLI"),
+        shutil.which("claude"),
+        str(Path.home() / ".local" / "bin" / "claude"),
+        "/root/.local/bin/claude",
+    )
+    for candidate in candidates:
+        if not candidate:
+            continue
+        path = Path(candidate).expanduser()
+        if path.is_file() and os.access(path, os.X_OK):
+            return str(path)
+    return None
 
 
 @dataclass(frozen=True)
@@ -325,15 +346,35 @@ class ScriptureInterpretationService:
         model: str = DEFAULT_MODEL,
         session: requests.Session | None = None,
         background: bool = True,
+        provider: str | None = None,
+        claude_cli: str | None = None,
     ):
         self.cache_dir = Path(cache_dir) / "scripture-interpretations"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        # OpenRouter is preferred when its key is configured: it serves the
-        # same model without the separate OpenAI credit balance.
-        openrouter_key = os.environ.get("OPENROUTER_API_KEY") if api_key is None else None
-        self.use_openrouter = bool(openrouter_key)
-        self.api_key = api_key or openrouter_key or os.environ.get("OPENAI_API_KEY")
-        self.model = f"openai/{model}" if self.use_openrouter and "/" not in model else model
+        requested_provider = (
+            provider
+            if provider is not None
+            else os.environ.get("KIHEM_INTERPRETATION_PROVIDER", "")
+        ).strip().lower()
+        # A Claude model name alone opts into the Claude Code CLI provider, so
+        # switching from the OpenAI/OpenRouter default needs only the model env.
+        if not requested_provider and model.lower().startswith("claude-"):
+            requested_provider = "claude-cli"
+        self.provider = requested_provider or "auto"
+        self.claude_cli = _find_claude_cli(claude_cli) if self.provider == "claude-cli" else None
+        if self.provider == "claude-cli":
+            # The subscription-backed Claude Code CLI authenticates itself via
+            # the local Claude Pro/Max login; no API key is sent or required.
+            self.use_openrouter = False
+            self.api_key = None
+            self.model = model
+        else:
+            # OpenRouter is preferred when its key is configured: it serves the
+            # same model without the separate OpenAI credit balance.
+            openrouter_key = os.environ.get("OPENROUTER_API_KEY") if api_key is None else None
+            self.use_openrouter = bool(openrouter_key)
+            self.api_key = api_key or openrouter_key or os.environ.get("OPENAI_API_KEY")
+            self.model = f"openai/{model}" if self.use_openrouter and "/" not in model else model
         self.session = session or requests.Session()
         self.background = background
         # Eothinon, first Apostle and first Gospel are independent cache keys.
@@ -344,6 +385,8 @@ class ScriptureInterpretationService:
 
     @property
     def enabled(self) -> bool:
+        if self.provider == "claude-cli":
+            return bool(self.claude_cli)
         return bool(self.api_key)
 
     @staticmethod
@@ -398,7 +441,50 @@ Ancient Greek source text:
             raise RuntimeError("The interpretation response did not contain text.")
         return output.strip()
 
+    def _request_claude_cli(self, passage: ScripturePassage) -> str:
+        if not self.claude_cli:
+            raise RuntimeError("Claude CLI is not installed or not executable.")
+        command = [
+            self.claude_cli,
+            "--print",
+            "--model",
+            self.model,
+            "--output-format",
+            "json",
+            "--no-session-persistence",
+            "--tools",
+            "",
+            "--safe-mode",
+            "--system-prompt",
+            "You are a precise assistant. Return only the requested Greek Markdown text, exactly as instructed by the user.",
+        ]
+        completed = subprocess.run(
+            command,
+            input=self._prompt(passage),
+            text=True,
+            capture_output=True,
+            timeout=CLAUDE_CLI_TIMEOUT,
+            cwd=tempfile.gettempdir(),
+            check=False,
+        )
+        if completed.returncode != 0:
+            detail = (completed.stderr or completed.stdout or "").strip()[-500:]
+            raise RuntimeError(f"Claude CLI failed (exit {completed.returncode}): {detail}")
+        try:
+            payload = json.loads(completed.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("Claude CLI did not return valid JSON.") from exc
+        if payload.get("is_error"):
+            detail = str(payload.get("result") or payload.get("error") or "")[:500]
+            raise RuntimeError(f"Claude CLI returned an error: {detail}")
+        output = payload.get("result")
+        if not isinstance(output, str) or not output.strip():
+            raise RuntimeError("The Claude CLI response did not contain text.")
+        return output.strip()
+
     def _request(self, passage: ScripturePassage) -> str:
+        if self.provider == "claude-cli":
+            return self._request_claude_cli(passage)
         if self.use_openrouter:
             return self._request_openrouter(passage)
         response = self.session.post(

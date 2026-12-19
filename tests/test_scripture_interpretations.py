@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 from src.scripture_interpretations import (
     ScriptureInterpretationService,
@@ -207,6 +208,46 @@ class ScriptureInterpretationTests(unittest.TestCase):
             service = ScriptureInterpretationService(directory, api_key="test", session=session, background=False)
             result = service.get(extract_orthros_passages(SOURCE)[0])
             self.assertIn("Κείμενο", result)
+
+    def test_claude_cli_provider_uses_subscription_cli_and_caches_model(self):
+        with TemporaryDirectory() as directory, mock.patch(
+            "src.scripture_interpretations.subprocess.run"
+        ) as run:
+            run.return_value = mock.Mock(
+                returncode=0,
+                stdout=json.dumps(
+                    {
+                        "is_error": False,
+                        "result": "### Ερμηνεία\n\n### Θεολογικά μηνύματα\n\n- «Τῷ καιρῷ ἐκείνῳ» (Πράξεις 1:1)",
+                    }
+                ),
+                stderr="",
+            )
+            service = ScriptureInterpretationService(
+                directory,
+                model="claude-haiku-5-5",
+                provider="claude-cli",
+                claude_cli="/bin/true",
+                background=False,
+            )
+            self.assertEqual(service.provider, "claude-cli")
+            self.assertTrue(service.enabled)
+            passage = extract_orthros_passages(SOURCE)[2]
+            result = service.get(passage)
+            self.assertIn("Θεολογικά μηνύματα", result)
+            command = run.call_args.args[0]
+            self.assertIn("--print", command)
+            self.assertIn("--model", command)
+            self.assertIn("claude-haiku-5-5", command)
+            self.assertIn("--no-session-persistence", command)
+            self.assertIn("--safe-mode", command)
+            self.assertEqual(run.call_args.kwargs["cwd"], "/tmp")
+            prompt = run.call_args.kwargs["input"]
+            self.assertIn("Θεολογικά μηνύματα", prompt)
+            self.assertIn("Μᾶρκον", prompt)
+            cache_file = next((Path(directory) / "scripture-interpretations").glob("*.json"))
+            record = json.loads(cache_file.read_text(encoding="utf-8"))
+            self.assertEqual(record["model"], "claude-haiku-5-5")
 
     def test_prompt_reserves_a_mandatory_theological_messages_section(self):
         prompt = ScriptureInterpretationService._prompt(extract_orthros_passages(SOURCE)[2])
