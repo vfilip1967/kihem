@@ -1450,5 +1450,9 @@
   "papline-koin-t3-dositheos-private-draft": {
     "genus": "diatonic",
     "start": "Ga"
+  },
+  "papline-koin-t4-dositheos-private-draft": {
+    "genus": "diatonic",
+    "start": "Thi"
   }
 }

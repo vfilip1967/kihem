@@ -125,6 +125,28 @@ class ScriptureInterpretationTests(unittest.TestCase):
         self.assertIn("Σίμων", eothinon.text)
         self.assertNotIn("Δόξα σοι", eothinon.text)
 
+    def test_readings_stop_before_following_liturgical_rubrics(self):
+        source = """
+        <span class='ep'>ΑΠΟΣΤΟΛΟΣ</span><br>Πρὸς Ἑβραίους Ἐπιστολῆς Παύλου τὸ Ἀνάγνωσμα 11:9-10, 32-40
+        <br>Ἀδελφοί, πίστει παρῴκησεν Ἀβραὰμ εἰς τὴν γῆν τῆς ἐπαγγελίας ὡς ἀλλοτρίαν.
+        <br>Πληρωθέντος δέ τοῦ Ἀποστόλου, ὁ Ἱερεὺς λέγει:<br>Εἰρήνη σοι.
+        <br>Το αλληλουάριον είναι του Ευαγγελίου.<br>ΑΛΛΗΛΟΥΑΡΙΟΝ 1ου ΕΥΑΓΓΕΛΙΟΥ.
+        <br>ΧΟΡΟΣ:<br>Ἀλληλούϊα<br>Ἦχος δ΄<br>Στίχ.1 Ἔντεινε καὶ κατευοδοῦ.
+        <br><span class='ep'>ΕΥΑΓΓΕΛΙΟΝ</span><br>Ἐκ τοῦ κατὰ Ματθαῖον α΄ 1-25
+        <br>Βίβλος γενέσεως Ἰησοῦ Χριστοῦ υἱοῦ Δαυὶδ υἱοῦ Ἀβραάμ.
+        <br>Μετὰ τὴν ἀνάγνωσιν, ὁ Ἱερεὺς λέγει:<br>Εἰρήνη σοι (τῷ εὐαγγελιζομένῳ).
+        <br>ΧΟΡΟΣ:<br>Δόξα Σοι, Κύριε, δόξα Σοι.<br>Τέλος της Θείας Λειτουργίας
+        """
+        passages = extract_litourgia_passages(source)
+        apostolos = next(passage for passage in passages if passage.kind == "apostolos")
+        evangelion = next(passage for passage in passages if passage.kind == "evangelion")
+        self.assertIn("παρῴκησεν Ἀβραὰμ", apostolos.text)
+        self.assertNotIn("Πληρωθέντος", apostolos.text)
+        self.assertNotIn("ΑΛΛΗΛΟΥΑΡΙΟΝ", apostolos.text)
+        self.assertIn("Βίβλος γενέσεως", evangelion.text)
+        self.assertNotIn("Μετὰ τὴν ἀνάγνωσιν", evangelion.text)
+        self.assertNotIn("Τέλος της Θείας Λειτουργίας", evangelion.text)
+
     def test_extracts_the_first_liturgy_apostle_and_gospel_without_an_eothinon(self):
         passages = extract_litourgia_passages(SOURCE)
         self.assertEqual([passage.kind for passage in passages], ["apostolos", "evangelion"])

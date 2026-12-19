@@ -1983,6 +1983,36 @@ class AnastasimatarionTests(unittest.TestCase):
         self.assertEqual(result.html.count(f'data-music-piece="{cher}"'), 1)
         self.assertEqual(result.html.count(f'data-music-piece="{koin}"'), 1)
 
+    def test_sunday_liturgy_fourth_tone_prefers_the_digital_koinonikon(self):
+        # 20/12/2026: Melodos appoints tone δ΄.  The digital Dositheos
+        # Koinonikon replaces the scanned tone-4 Sunday Communion hymn.
+        source = (
+            "το Χερουβικό, τα Λειτουργικά και το Κοινωνικό σήμερα, ψάλλονται στον "
+            "κύριο ήχο της ημέρας, ήχο δ΄.<br>"
+            "Οἱ τὰ Χερουβεὶμ μυστικῶς εἰκονίζοντες.<br>"
+            "Τῇ Κυριακῇ ψάλλεται το Κοινωνικόν.<br>Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν"
+        )
+        koin = "papline-koin-t4-dositheos-private-draft"
+        result = enrich_service_html(
+            date(2026, 12, 20),
+            "litourgia",
+            source,
+            unreviewed_digital_scores={koin},
+            verified_digital_scores={koin},
+        )
+
+        self.assertIn(f'data-music-piece="{koin}"', result.html)
+        self.assertNotIn('data-music-piece="litourgia-tone-4-koinonikon"', result.html)
+        self.assertEqual(result.html.count(f'data-music-piece="{koin}"'), 1)
+        weekday = enrich_service_html(
+            date(2026, 12, 21),
+            "litourgia",
+            source,
+            unreviewed_digital_scores={koin},
+            verified_digital_scores={koin},
+        )
+        self.assertNotIn(f'data-music-piece="{koin}"', weekday.html)
+
     def test_litourgia_opening_kyrie_is_first_bookmark_and_is_tone_independent(self):
         opening = (
             "Εὐλογημένη ἡ βασιλεία τοῦ Πατρὸς καὶ τοῦ Υἱοῦ καὶ τοῦ Ἁγίου Πνεύματος.<br>"

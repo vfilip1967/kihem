@@ -115,6 +115,24 @@ def _is_allelouia(value: str) -> bool:
     return bool(re.match(r"^αλληλουια\b", _normal(value)))
 
 
+def _is_reading_end_rubric(value: str) -> bool:
+    """Liturgical text that follows a reading and is not part of it.
+
+    Melodos sometimes omits a heading such as «ΕΚΤΕΝΗΣ ΔΕΗΣΗ» after the
+    Gospel, so the following diaconal/priestly text and the rest of the
+    Liturgy would otherwise be included in the reading.  The same applies to
+    the Alleluarion introduction after the Apostle on days with two
+    Alleluia options.
+    """
+    text = _normal(value)
+    return (
+        text.startswith("μετα την αναγνωσιν")
+        or "πληρωθεντοσ δε του αποστολου" in text
+        or text.startswith("το αλληλουαριον")
+        or text.startswith("αλληλουαριον")
+    )
+
+
 def _is_second_gospel_marker(value: str) -> bool:
     """Recognise the preparation heading before Melodos' optional Gospel 2."""
     text = _normal(value)
@@ -127,6 +145,7 @@ def _is_boundary(value: str) -> bool:
         _is_apostolos(value)
         or _is_second_apostolos(value)
         or _is_evangelion(value)
+        or _is_reading_end_rubric(value)
         or "εκτενησ δεηση" in text
         or "πληρωσωμεν την εωθινην δεησιν" in text
     )
