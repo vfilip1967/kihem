@@ -28,6 +28,7 @@ class IsokratisLibraryTests(unittest.TestCase):
         (self.root / "prosomia" / "6-αγγελικαί δυνάμεις .mp3").write_bytes(b"mode six")
         (self.root / "prosomia" / "ηχος_πλ.β_θεος_κυριος.m4a").write_bytes(b"mode six m4a")
         (self.root / "prosomia" / "6-αναβαθμοί πλ β.mp3").write_bytes(b"mode six anavathmoi")
+        (self.root / "prosomia" / "6-ai-aggelikai.mp3").write_bytes(b"mode six prosomion")
         (self.root / "prosomia" / "1-1.mp3").write_bytes(b"hidden setup recording")
         (self.root / "prosomia" / "2-stauros.mp3").write_bytes(b"unlisted duplicate recording")
         (self.root / "prosomia" / "liturgy.mp3").write_bytes(b"other")
@@ -41,7 +42,7 @@ class IsokratisLibraryTests(unittest.TestCase):
         self.assertEqual(self.library.ison_numbers, frozenset({60}))
         self.assertEqual(
             [(mode, len(tracks)) for mode, tracks in self.library.prosomia_by_mode()],
-            [("6", 3)],
+            [("6", 4)],
         )
         tone_six = dict(self.library.prosomia_by_mode())["6"]
         self.assertEqual(
@@ -50,7 +51,12 @@ class IsokratisLibraryTests(unittest.TestCase):
                 "6-αναβαθμοί πλ β.mp3",
                 "ηχος_πλ.β_θεος_κυριος.m4a",
                 "6-αγγελικαί δυνάμεις .mp3",
+                "6-ai-aggelikai.mp3",
             ],
+        )
+        self.assertIn(
+            ("Αι αγγελικαί προπορεύεσθε δυνάμεις", "6-ai-aggelikai.mp3"),
+            [(track.label, track.filename) for track in tone_six],
         )
         self.assertIsNone(self.library.prosomia_path("1-1.mp3"))
         self.assertIsNone(self.library.prosomia_path("2-stauros.mp3"))
